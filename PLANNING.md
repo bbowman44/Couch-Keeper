@@ -7,10 +7,20 @@
 > This is also a learning and portfolio project for a move into embedded / IoT development, so it is built in small steps and handled like professional work:
 > PRs, SemVer releases, CI, Architecture Decision Records (ADRs), unit tests, and a checkpoint log.
 
+> ### 📚 Learning comes first
+> The first goal is **the owner's understanding**. A finished device is the second goal.
+> AI assistants (Claude, ChatGPT, Copilot, any other) are **teachers, not authors**. They must not write the project's code unless the owner **explicitly opts in** for a named scope.
+> They explain concepts, **cite official docs and datasheets**, show generic examples or pseudocode, and review the owner's code.
+> Every step follows the learning loop: **read → explain back → design → implement (owner) → review → reflect**.
+> The rules are in **[docs/LEARNING-POLICY.md](docs/LEARNING-POLICY.md)**, and they apply to everything in this plan.
+
 **Companion documents**
 
 | Doc | What it holds |
 |---|---|
+| [docs/LEARNING-POLICY.md](docs/LEARNING-POLICY.md) | **How AI may help (teacher, not author)**: read this first |
+| [docs/learning/resources.md](docs/learning/resources.md) | Reading list (official docs, datasheets, books) for every milestone |
+| [docs/learning/journal.md](docs/learning/journal.md) | The owner's learning journal (one entry per step) |
 | [CHECKPOINTS.md](CHECKPOINTS.md) | Progress checklist and session log. **This is where to resume.** |
 | [CLAUDE.md](CLAUDE.md) | Rules for AI assistant sessions working in this repo |
 | [docs/hardware/parts-list.md](docs/hardware/parts-list.md) | Exact parts to buy, with part numbers and links |
@@ -355,7 +365,13 @@ Couch-Keeper/
 - **[Conventional Commits](https://www.conventionalcommits.org/)**, e.g. `feat(deterrent): add servo flag twitch`.
 - **SemVer** tag per milestone (`v0.1.0` …), a `CHANGELOG.md`, and a GitHub Release with the firmware `.bin` attached.
 - **Tracking:** GitHub Issues + Project board, with one GitHub Milestone per roadmap row.
-- **PR template:** what/why, how it was tested on hardware, and a checklist (builds, formatted, docs updated, **power budget re-checked if hardware was added**, **CHECKPOINTS.md updated**).
+- **PR template:** what/why, how it was tested on hardware, and a checklist:
+  - builds and is formatted;
+  - docs updated;
+  - **power budget re-checked** if hardware was added;
+  - **CHECKPOINTS.md updated**;
+  - **journal entry written**;
+  - **no AI-generated code, or it's disclosed** (`AI-Generated: <scope>` trailer) per [LEARNING-POLICY.md](docs/LEARNING-POLICY.md).
 - **CI** (GitHub Actions): `espressif/esp-idf-ci-action` firmware build (pinned version), a clang-format check, and host unit tests.
 
 ---
@@ -363,6 +379,7 @@ Couch-Keeper/
 ## 17. Roadmap
 
 Each row is one or more PRs and ends with a tag. Work through them in order, and keep [CHECKPOINTS.md](CHECKPOINTS.md) up to date.
+Every milestone starts with its reading list in [docs/learning/resources.md](docs/learning/resources.md) and ends with a journal entry. **The owner writes the code**; AI teaches and reviews ([policy](docs/LEARNING-POLICY.md)).
 
 | Step | Milestone | You learn |
 |---|---|---|

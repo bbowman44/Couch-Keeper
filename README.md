@@ -8,7 +8,13 @@ Built with **ESP-IDF** (FreeRTOS) in **C++23**. Peripherals sit on **I²C** and 
 
 > 🚧 **Status:** planning complete, firmware not started yet. See [CHECKPOINTS.md](CHECKPOINTS.md).
 
+## 📚 Learning-first project
+This project exists so its owner can **learn** embedded and IoT development. AI assistants act as **teachers, not authors**. They explain, cite documentation and review code, but they don't write the project's code unless the owner explicitly opts in. See **[docs/LEARNING-POLICY.md](docs/LEARNING-POLICY.md)**.
+
 ## Docs
+- [docs/LEARNING-POLICY.md](docs/LEARNING-POLICY.md): how AI may and may not help
+- [docs/learning/resources.md](docs/learning/resources.md): reading list per milestone
+- [docs/learning/journal.md](docs/learning/journal.md): learning journal
 - [PLANNING.md](PLANNING.md): design, architecture, pin map, roadmap
 - [CHECKPOINTS.md](CHECKPOINTS.md): progress and the next step
 - [docs/hardware/parts-list.md](docs/hardware/parts-list.md): exact parts to buy

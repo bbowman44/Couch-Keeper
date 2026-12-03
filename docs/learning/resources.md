@@ -1,0 +1,97 @@
+# Learning Resources (reading list per milestone)
+
+These are the primary sources for each milestone. Read the listed sections **before** implementing, as step 1 of the learning loop in [../LEARNING-POLICY.md](../LEARNING-POLICY.md).
+
+> **About links:** official sites sometimes reorganize their pages. If a link has moved, search for the **document title + section name** on the vendor's site. ESP-IDF links point at the `stable` docs. Once a version is pinned in CHECKPOINTS.md, switch the version selector on the page to match it.
+
+## Always-useful references
+| Topic | Source |
+|---|---|
+| ESP-IDF Programming Guide (home) | https://docs.espressif.com/projects/esp-idf/en/stable/esp32/ |
+| ESP32 Datasheet | https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf |
+| ESP32 Technical Reference Manual (peripherals, registers) | https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf |
+| ESP-IDF example projects (read, don't copy) | https://github.com/espressif/esp-idf/tree/master/examples |
+| FreeRTOS documentation and the free book *Mastering the FreeRTOS Real Time Kernel* | https://www.freertos.org/Documentation/ |
+| Book: *Making Embedded Systems* (2nd ed.), Elecia White | O'Reilly: architecture, state machines, debugging |
+| Book: *Test-Driven Development for Embedded C*, James Grenning | Pragmatic Bookshelf: host testing and hardware abstraction |
+| Book: *Practical UML Statecharts in C/C++*, Miro Samek | Event-driven state machines (detector FSM) |
+
+## Step 0: Git and project practice
+- Pro Git book (free): https://git-scm.com/book. Ch. 2 (basics) and Ch. 3 (branching)
+- Conventional Commits: https://www.conventionalcommits.org/
+- Semantic Versioning: https://semver.org/
+- Architecture Decision Records: https://adr.github.io/ (Michael Nygard's original template is linked there)
+
+## v0.0.1: Toolchain and skeleton
+- ESP-IDF **Get Started** (VS Code extension and CLI): Programming Guide → *Get Started*
+- ESP-IDF **Build System** (components, `CMakeLists.txt`, `idf_component_register`): Programming Guide → *API Guides → Build System*
+- **Kconfig / menuconfig** and `sdkconfig.defaults`: *API Guides → Project Configuration*
+- C++ support in ESP-IDF (exceptions/RTTI flags, language standard): *API Guides → C++ Support*
+- GitHub Actions basics: https://docs.github.com/actions, and the `espressif/esp-idf-ci-action` README on GitHub
+
+## v0.1.0: I²S audio
+- ESP-IDF **I2S** driver (standard mode, TX channel, DMA buffers): *API Reference → Peripherals → I2S*
+- MAX98357A datasheet (Analog Devices / Maxim): https://www.analog.com/en/products/max98357a.html. Sections on the I²S timing, gain and SD_MODE pins
+- Adafruit MAX98357 learn guide (wiring): https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp
+- FreeRTOS **tasks and queues**: FreeRTOS book, chapters on task management and queue management; ESP-IDF *API Reference → System → FreeRTOS*
+- **Digital audio synthesis:** sampling rate, Nyquist, sine-table/phase-accumulator oscillators, ADSR envelopes. Search "direct digital synthesis phase accumulator" (Analog Devices' MT-085 tutorial *Fundamentals of Direct Digital Synthesis*)
+
+## v0.2.0: Power rails and debug display
+- **Power design basics:** linear regulators vs buck converters and why the AMS1117 heats up (search "LDO power dissipation (Vin − Vout) × I"); decoupling and bulk capacitors
+- Pololu D24V10F3 product page and specs: https://www.pololu.com/product/2830
+- INA260 datasheet (TI): https://www.ti.com/product/INA260. Register map, conversion time, averaging
+- **I²C fundamentals:** NXP *UM10204 I²C-bus specification and user manual* (addressing, pull-ups, rise time)
+- ESP-IDF **I2C master** driver (bus/device handles, `i2c_master_transmit_receive`): *API Reference → Peripherals → I2C*
+- ESP-IDF **SPI Master** driver (transactions, DMA, queued vs polling): *API Reference → Peripherals → SPI Master Driver*
+- Newhaven NHD-3.12-25664UCY2 datasheet (interface selection BS0/BS1, init sequence) + **SSD1322** controller datasheet (command table, GDDRAM, grey scale)
+- Framebuffers and bitmap fonts: search "monochrome/greyscale framebuffer bit packing"
+- Brown-out detection and reset reasons: ESP-IDF *API Reference → System → Miscellaneous System APIs* (`esp_reset_reason`)
+- Mutexes and shared data (the telemetry snapshot): FreeRTOS book, chapter on resource management
+
+## v0.3.0: Haptics and servo
+- DRV2605L datasheet (TI): https://www.ti.com/product/DRV2605L. Initialization procedure, ERM mode, waveform library and effect IDs, auto-calibration
+- PCA9685 datasheet (NXP). PRE_SCALE register formula, LEDn_ON/OFF registers, auto-increment
+- Adafruit PCA9685 learn guide: https://learn.adafruit.com/16-channel-pwm-servo-driver
+- **Servo control:** the 50 Hz period, the 1–2 ms pulse, why to calibrate end stops (search "RC servo PWM pulse width")
+
+## v0.4.0: IR presence and PIR
+- STHS34PF80 datasheet + application note (ST): https://www.st.com/en/mems-and-sensors/sths34pf80.html. Embedded presence/motion algorithm, thresholds, hysteresis, ODR, averaging
+- SparkFun STHS34PF80 hookup guide: https://docs.sparkfun.com/SparkFun_Qwiic_Human_Presence_Sensor-STHS34PF80/
+- SparkFun PIR breakout hookup guide (Panasonic EKM series): https://learn.sparkfun.com/tutorials/sparkfun-pir-breakout-hookup-guide
+- ESP-IDF **GPIO** and interrupts (`gpio_isr_handler_add`, ISR-safe queue calls): *API Reference → Peripherals → GPIO*; FreeRTOS book, chapter on interrupt management (`...FromISR` APIs)
+- How pyroelectric PIR sensors work (motion only): Panasonic EKM series technical documents
+
+## v0.5.0: BLE collar tag
+- ESP-IDF **NimBLE** (host stack, GAP observer / scanning): *API Reference → Bluetooth → NimBLE-based host APIs*, and the `examples/bluetooth/nimble` folder
+- Bluetooth basics: advertising channels, advertising intervals, RSSI. Bluetooth SIG resources: https://www.bluetooth.com/learn-about-bluetooth/
+- Apple iBeacon format (UUID/major/minor): https://developer.apple.com/ibeacon/
+- **Wi-Fi/BLE coexistence:** ESP-IDF *API Guides → RF Coexistence*
+- **Filtering algorithms:** median filter, exponential moving average, hysteresis/Schmitt-trigger thresholds (Wikipedia: *Median filter*, *Exponential smoothing*, *Schmitt trigger* are good starting points)
+
+## v0.6.0: Detection logic and UI
+- **State machines:** Samek's book (above); Embedded Artistry articles on state machines: https://embeddedartistry.com/
+- ESP-IDF **ADC oneshot + calibration**: *API Reference → Peripherals → ADC Oneshot Mode Driver* and *ADC Calibration Driver*. Note that ADC2 can't be used together with Wi-Fi
+- ESP-IDF **NVS** (non-volatile storage): *API Reference → Storage → Non-Volatile Storage Library*
+- **Button debouncing:** Jack Ganssle, *A Guide to Debouncing* (ganssle.com)
+- **Host unit testing** in ESP-IDF (running code on Linux / host tests): *API Guides → Unit Testing* and *Running Applications on Host*
+
+## v0.7.0: Broker and MQTT
+- **MQTT concepts:** HiveMQ *MQTT Essentials* series: https://www.hivemq.com/mqtt/mqtt-essentials/ (QoS, retained messages, last will)
+- MQTT specification (OASIS): https://mqtt.org/mqtt-specification/
+- ESP-IDF **ESP-MQTT** client: *API Reference → Application Protocols → ESP-MQTT*
+- ESP-IDF **Wi-Fi** station and event loop: *API Guides → Wi-Fi Driver*; *API Reference → System → Event Loop Library*
+- Eclipse Mosquitto docs (auth, `mosquitto.conf`): https://mosquitto.org/documentation/
+- Docker Compose: https://docs.docker.com/compose/
+- Tailscale docs: https://tailscale.com/kb
+
+## v0.8.0: Phone and polish
+- ESP-IDF **SNTP / system time**: *API Reference → System → System Time*
+- Android MQTT dashboard app docs (IoT MQTT Panel, or whichever app is chosen)
+
+## v1.0.0: Hardening
+- ESP-IDF **OTA**: *API Reference → System → Over The Air Updates (OTA)*
+- **Partition tables**: *API Guides → Partition Tables*
+- **Wi-Fi provisioning**: *API Reference → Provisioning*
+- **ESP-TLS / MQTT over TLS**: *API Reference → Application Protocols → ESP-TLS*
+- **Watchdogs**: *API Reference → System → Watchdogs*
+- **Security** (flash encryption, secure boot; read before ever enabling them, because eFuses are one-time): *Security Guides*
