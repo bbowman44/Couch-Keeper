@@ -1,0 +1,43 @@
+# ESP-IDF build output
+build/
+sdkconfig.old
+managed_components/
+dependencies.lock.bak
+*.bin
+*.elf
+*.map
+
+# Secrets (Wi-Fi / MQTT credentials) - never commit
+sdkconfig.secrets
+secrets*.h
+*.secrets
+.env
+
+# Host test builds
+test/host/build/
+
+# MSVC / Visual Studio artifacts
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.ipch
+.vs/
+x64/
+Debug/
+Release/
+
+# Editors / OS
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Python (ESP-IDF tooling, scripts)
+__pycache__/
+*.pyc
+.venv/
