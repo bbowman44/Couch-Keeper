@@ -13,7 +13,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | **Step 0**: planning docs |
-| Next action | Merge the `docs/planning` PR on GitHub, then start **v0.0.1** (install ESP-IDF) |
+| Next action | Open and merge the `docs/planning` PR on GitHub, then start **v0.0.1** (install ESP-IDF) |
 | Blockers | None. Order the v0.0.1–v0.2.0 parts from [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | _not installed yet_ |
 | Last updated | 2026-12-03 |
@@ -25,8 +25,10 @@
 - [x] Decide deterrents: I²S chimes + DRV2605L haptic + PCA9685 servo flag (2026-12-03)
 - [x] Write PLANNING.md, CHECKPOINTS.md, CLAUDE.md, README.md, ADRs, hardware docs, parts list (2026-12-03, `docs/planning`)
 - [x] Remove MSVC placeholder build artifacts; add `.gitignore` / `.gitattributes` (2026-12-03, `docs/planning`)
-- [x] Push `docs/planning` and open PR (2026-12-03)
+- [x] Push `docs/planning` (2026-12-03, commit 1e30003)
+- [ ] Open the PR on GitHub (`gh` CLI not installed; use https://github.com/bbowman44/Couch-Keeper/pull/new/docs/planning)
 - [ ] User reviews and **merges** the PR into `main`
+- [ ] Optional: install GitHub CLI (`winget install GitHub.cli`) so future PRs can be opened from the terminal
 - [ ] Enable branch protection on `main` (require PR; later, require CI)
 - [ ] Create GitHub Milestones v0.0.1 … v1.0.0 and a Project board
 
@@ -113,4 +115,4 @@
 
 | Date | Session / model | What was done | Next |
 |---|---|---|---|
-| 2026-12-03 | Claude Code (Opus 5.5) | Planned the project across several revisions (mats → BLE + IR). Wrote all planning docs; removed build artifacts; opened the Step 0 PR | User merges PR; start v0.0.1 |
+| 2026-12-03 | Claude Code (Opus 5.5) | Planned the project across several revisions (mats → BLE + IR). Wrote all planning docs; removed build artifacts; pushed `docs/planning` | User opens + merges PR; start v0.0.1 |
