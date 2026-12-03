@@ -33,7 +33,7 @@ Use a silicone holder or zip-tie it flat to the collar, **on the side opposite t
 4. **Hysteresis:** "near" when ≥ `rssi_in`, "not near" when ≤ `rssi_out` (`rssi_out` < `rssi_in`, about 6 dB apart)
 5. **Absent** if no packet for 5 s
 
-## Calibration procedure (v0.4.0)
+## Calibration procedure (v0.5.0)
 Put the device in calibration mode (a menuconfig flag, later `cmd/calibrate` over MQTT). It streams filtered RSSI to the log. Record ~30 s at each position:
 
 | Position | Filtered RSSI (dBm) |

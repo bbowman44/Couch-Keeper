@@ -17,4 +17,4 @@ This is a learning and portfolio project for an embedded/IoT career. Industry ha
 - Fewer pins used, and the hardware is easy to expand (more I²C devices, an I²C mux).
 - More up-front driver work, which is the point. A logic analyzer is recommended for debugging.
 - Pull-up resistance on shared buses has to be checked.
-- SPI isn't used yet. It's available (VSPI) for a future add-on such as a microSD event logger.
+- **SPI** is used by the debug OLED (VSPI, see [ADR 0004](0004-debug-display-and-power-monitoring.md)), so the project covers I²C, I²S, SPI and UART (console).

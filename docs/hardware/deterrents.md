@@ -2,16 +2,10 @@
 
 All three implement the `Deterrent` interface and are driven by the deterrent manager. Every one of them follows the welfare rules in [../sound-design.md](../sound-design.md).
 
-## Power architecture
-```
-Mean Well GST25A05 (5 V 4 A) ──► DC jack terminal ──┬── 1000 µF bulk capacitor
-                                                    ├── PCA9685 V+ (servo power)
-                                                    ├── MAX98357A VIN
-                                                    ├── DRV2605L VIN (motor power)
-                                                    └── ESP32 DevKit 5V/VIN pin
-All grounds tied together (star point at the terminal block).
-I²C / I²S logic stays at 3.3 V (ESP32 side).
-```
+## Power
+The full architecture and current budget are in **[power.md](power.md)**. In short:
+- **5 V main** (Mean Well 4 A, measured by the INA260) feeds PCA9685 V+ (servo), MAX98357A VIN and the ESP32 DevKit VIN.
+- **3.3 V aux** (Pololu D24V10F3 buck) feeds the DRV2605L and its motor, the PCA9685 logic, and the OLED. These boards' I²C pull-ups then sit at 3.3 V, which is safe for the ESP32.
 - **Never** power the servo or motor from the ESP32's 3.3 V regulator.
 - Brown-out symptoms: random resets when the servo moves. Fixes: the bulk capacitor, short thick power wires, and the reset reason logged at boot.
 - While developing on USB only, keep the servo and motor **disconnected**.
@@ -31,7 +25,7 @@ I²C / I²S logic stays at 3.3 V (ESP32 side).
 
 ## Vibration: DRV2605L (I²C bus 1, 0x5A)
 - ERM mode, with the Adafruit 10 mm vibrating disc motor on the motor terminals.
-- Uses the built-in effect library, e.g. soft "strong click", "buzz" or "ramp up" effects. Exact IDs are chosen in v0.2.0.
+- Uses the built-in effect library, e.g. soft "strong click", "buzz" or "ramp up" effects. Exact IDs are chosen in v0.3.0.
 - Mount the motor firmly against the inside wall of the enclosure so the whole box buzzes and rattles a little.
 - Warning stage: one short soft pulse. Deter round: a ~0.5 s buzz sequence.
 

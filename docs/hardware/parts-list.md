@@ -23,7 +23,24 @@ These are quality parts from reputable vendors (Adafruit, SparkFun, Espressif, M
 | 1 | **Adafruit I2S 3W Class D Amplifier Breakout – MAX98357A** ✅ | [Adafruit 3006](https://www.adafruit.com/product/3006) | 6 | I²S digital audio, mono, filterless. Run it from 5 V for clean headroom |
 | 1 | **Adafruit Mono Enclosed Speaker – 3W 4 Ohm** | Adafruit 3351 | 4 | Enclosed, so its sound is fuller and softer than a bare cone or piezo |
 
-## Deterrents: vibration and movement (v0.2.0)
+## Power rails and debug display (v0.2.0)
+
+See [power.md](power.md) and [display.md](display.md).
+
+| Qty | Part | Vendor / P/N | ≈ $ | Why |
+|---|---|---|---|---|
+| 1 | **Mean Well GST25A05-P1J** 5 V 4 A desktop supply (2.1 mm barrel) | Mean Well / DigiKey, Mouser | 15 | Regulated, certified main supply. Worst-case load is ~2.4 A, about 60 % of its rating |
+| 1 | **Female DC power adapter – 2.1 mm jack to screw terminal** | Adafruit 368 | 2 | Brings the 5 V rail onto the breadboard or enclosure |
+| 1 | **Pololu 3.3V, 1A Step-Down Voltage Regulator D24V10F3** ✅ | [Pololu 2830](https://www.pololu.com/product/2830) | 13 | Dedicated 3.3 V aux rail (display, haptic, PCA9685 logic), so the DevKit regulator only powers the ESP32 |
+| 1 | **Adafruit INA260 High or Low Side Voltage, Current, Power Sensor** | Adafruit 4226 | 10 | I²C power monitor on the 5 V feed. Its integrated shunt reads current directly, and the readings show on the display |
+| 1 | **Newhaven NHD-3.12-25664UCY2** 3.12" 256×64 yellow OLED (SSD1322, SPI) ✅ | [DigiKey NHD-3.12-25664UCY2](https://www.digikey.com/en/products/detail/newhaven-display-intl/NHD-3-12-25664UCY2/2640786) | 30–40 | Big, high-contrast debug dashboard: 8 lines × 42 chars. Teaches SPI |
+| — | *Alternative:* **Adafruit Grayscale 1.5" 128×128 OLED – STEMMA QT** ✅ | [Adafruit 4741](https://www.adafruit.com/products/4741) | 23 | Plug-and-play (no jumper or soldering work), but smaller: 16 lines × 21 chars |
+| 1 | 2.54 mm 20-pin male header + female-female jumpers for the OLED | Any | 3 | |
+| 1 | **Freeze / page momentary pushbutton** (12 mm tactile or panel-mount) | E-Switch / Adafruit | 3 | Holds the screen still for reading; removed in v0.7.0 |
+| — | 100 µF and 10 µF electrolytic + 0.1 µF ceramic capacitors (in the capacitor kit) | — | — | Decoupling for the amp and the aux buck |
+| 4 | STEMMA QT / Qwiic JST-SH 4-pin cables (100 mm), plus 2 STEMMA QT to male-header cables | Adafruit / SparkFun | 8 | Solderless I²C wiring |
+
+## Deterrents: vibration and movement (v0.3.0)
 
 | Qty | Part | Vendor / P/N | ≈ $ | Why |
 |---|---|---|---|---|
@@ -31,18 +48,15 @@ These are quality parts from reputable vendors (Adafruit, SparkFun, Espressif, M
 | 2 | **Vibrating Mini Motor Disc** (ERM, 10 mm) | Adafruit 1201 | 2 ea | Pressed against the enclosure wall to make a rattle. Buy 2 to try placements |
 | 1 | **Adafruit 16-Channel 12-bit PWM/Servo Driver – I2C – PCA9685** ✅ | [Adafruit 815](https://www.adafruit.com/product/815) | 15 | Hardware PWM for the servo over I²C, with room for 15 more channels |
 | 1 | **Micro Servo – MG90D High Torque Metal Gear** (TowerPro) ✅ | [Adafruit 1143](https://www.adafruit.com/product/1143) | 10 | Metal gears, double ball bearing, 2.1–2.4 kg·cm. Fast, durable pop-up flag |
-| 1 | **Mean Well GST25A05-P1J** 5 V 4 A desktop supply (2.1 mm barrel) | Mean Well / DigiKey, Mouser | 15 | Regulated, certified supply with headroom for servo + motor + amp + ESP32 |
-| 1 | **Female DC power adapter – 2.1 mm jack to screw terminal** | Adafruit 368 | 2 | Brings the 5 V rail onto the breadboard or enclosure |
-| 4 | STEMMA QT / Qwiic JST-SH 4-pin cables (100 mm), plus 2 STEMMA QT to male-header cables | Adafruit / SparkFun | 8 | Solderless I²C wiring between breakouts and the breadboard |
 
-## Sensors: IR presence (v0.3.0)
+## Sensors: IR presence (v0.4.0)
 
 | Qty | Part | Vendor / P/N | ≈ $ | Why |
 |---|---|---|---|---|
 | 1 | **SparkFun Human Presence and Motion Sensor – STHS34PF80 (Qwiic)** ✅ | [SparkFun SEN-22494](https://www.sparkfun.com/sparkfun-human-presence-and-motion-sensor-sths34pf80-qwiic.html) | 17 | ST IR sensor on I²C. Detects **stationary presence** and motion, with configurable thresholds. 2 Qwiic ports |
 | 1 | **SparkFun PIR Breakout – 170 µA (Panasonic EKMC4607112K)** ✅ | [SparkFun SEN-17372](https://www.sparkfun.com/sparkfun-pir-breakout-170ua-ekmc4607112k.html) | 13–22 | Panasonic PIR with 5 m range and a 90°×90° field. Clean digital output; this is the project's single GPIO sensor |
 
-## BLE collar tag (v0.4.0)
+## BLE collar tag (v0.5.0)
 
 | Qty | Part | Vendor / P/N | ≈ $ | Why |
 |---|---|---|---|---|
@@ -53,7 +67,7 @@ These are quality parts from reputable vendors (Adafruit, SparkFun, Espressif, M
 
 **Requirements before buying any tag:** a **static** MAC or fixed iBeacon UUID/major/minor; **TX power and interval configurable** in the vendor app; IP67; a replaceable battery. Check the BC04P's current listing for these. Never use AirTag, Tile or SmartTag.
 
-## UI: arm button, LED, knob (v0.5.0)
+## UI: arm button, LED, knob (v0.6.0)
 
 | Qty | Part | Vendor / P/N | ≈ $ | Why |
 |---|---|---|---|---|
@@ -61,7 +75,7 @@ These are quality parts from reputable vendors (Adafruit, SparkFun, Espressif, M
 | 1 | 5 mm LED + panel-mount bezel | Any | 2 | Armed indicator |
 | 1 | **Panel-mount 10 kΩ linear (B10K) potentiometer**, Bourns or Alps Alpine, + knob | Bourns / Alps via DigiKey | 4 | Warning-delay knob on ADC1 |
 
-## Broker host (v0.6.0)
+## Broker host (v0.7.0)
 
 | Qty | Part | Vendor / P/N | ≈ $ | Why |
 |---|---|---|---|---|
@@ -70,7 +84,7 @@ These are quality parts from reputable vendors (Adafruit, SparkFun, Espressif, M
 | 1 | **Flirc Raspberry Pi 4 case** (passive aluminium heatsink) | Flirc | 16 | Silent, no fan to fail |
 | 1 | **Samsung PRO Endurance 64 GB** or **SanDisk High Endurance 64 GB** microSD | Samsung / SanDisk | 12 | Made for 24/7 writes |
 
-## Enclosure (v0.7.0)
+## Enclosure (v0.8.0)
 
 | Qty | Part | Vendor / P/N | ≈ $ | Why |
 |---|---|---|---|---|
@@ -89,10 +103,11 @@ These are quality parts from reputable vendors (Adafruit, SparkFun, Espressif, M
 | Group | ≈ $ |
 |---|---|
 | Core + bench tools (excluding the board you already have) | 100–120 |
-| Audio + deterrents + power | 70 |
+| Power rails + monitor + debug display | 85–100 |
+| Audio + deterrents | 50 |
 | Sensors (IR + PIR) | 30–40 |
 | BLE tags (2) + cells + holder | 60–80 |
 | UI parts | 11 |
 | Raspberry Pi kit | 90–100 |
 | Enclosure | 20 |
-| **Total (without optional items)** | **≈ $380–440** |
+| **Total (without optional items)** | **≈ $445–520** |

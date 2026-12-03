@@ -24,10 +24,10 @@ A large light-grey L/U-shaped sectional with 6 removable seat cushions (6–6.5"
 
 The dog doesn't use the back pillows, so only the seat area needs coverage.
 
-## Device and sensor placement (initial; refine in v0.3.0)
+## Device and sensor placement (initial; refine in v0.4.0)
 | Item | Location | Notes |
 |---|---|---|
-| Main enclosure (ESP32, amp, speaker, haptic motor, servo flag, button, LED, knob) | Console table behind the couch, near the corner | Hidden; the power outlet is nearby; the flag pops up above the back line |
+| Main enclosure (ESP32, power rails, amp, speaker, haptic motor, servo flag, OLED display, buttons, LED, knob) | Console table behind the couch, near the corner | Hidden; the power outlet is nearby; the flag pops up above the back line |
 | STHS34PF80 | Console table, near the corner, aimed across A and B seats | Angle it slightly down so the floor in front of the couch stays out of view |
 | PIR (EKMC) | Chaise end, low, aimed along the approach path | Mask the lens to narrow the cone |
 | BLE scanner | The ESP32 itself (central position) | A second scanner node is optional if RSSI coverage is uneven |

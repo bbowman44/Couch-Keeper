@@ -15,7 +15,7 @@
 | [CLAUDE.md](CLAUDE.md) | Rules for AI assistant sessions working in this repo |
 | [docs/hardware/parts-list.md](docs/hardware/parts-list.md) | Exact parts to buy, with part numbers and links |
 | [docs/adr/](docs/adr/) | Why each major decision was made |
-| [docs/hardware/](docs/hardware/) | Per-subsystem hardware notes (BLE tag, IR presence, deterrents) |
+| [docs/hardware/](docs/hardware/) | Per-subsystem hardware notes (BLE tag, IR presence, deterrents, **debug display**, **power budget**) |
 | [docs/sound-design.md](docs/sound-design.md) | Chime catalogue and dog-welfare rules |
 | [docs/couch-layout.md](docs/couch-layout.md) | Couch zones and sensor mounting spots |
 
@@ -85,6 +85,8 @@ A classic PIR only sees *motion*. A dog that jumps up and then lies still become
                                                                                        ▼
        Deterrent manager ──► Audio (I²S · MAX98357A) · Haptic (I²C · DRV2605L) · Servo flag (I²C · PCA9685)
        Net task: Wi-Fi + MQTT (events/state out, commands in) · SNTP time
+       Telemetry snapshot (all live values) ──► Display task (SPI · 3.12" 256×64 OLED) ◄── freeze button
+       Power monitor (I²C · INA260 on the 5 V rail) ──► telemetry snapshot
 ```
 
 - Every sensor implements a `PresenceSource` interface, and every actuator implements a `Deterrent` interface, so parts can be swapped, mocked and tested on their own.
@@ -129,7 +131,7 @@ Details: [docs/hardware/deterrents.md](docs/hardware/deterrents.md)
 | Vibration / rattle | **DRV2605L** haptic driver + ERM vibration motor | **I²C** | Has a built-in effect library (soft buzz, ramps). The motor is pressed against the enclosure wall so it buzzes and rattles. |
 | Movement | **PCA9685** 16-ch PWM driver + **MG90D** metal-gear micro servo with a light flag/pinwheel | **I²C** | Quick pop-up and twitch, then retract. Travel and speed are limited. |
 
-**Power:** a regulated **5 V 4 A** supply. The servo, motor and amp run from the 5 V rail, *not* from the ESP32's 3.3 V regulator. Put a **1000 µF** bulk capacitor at the servo power input and tie all grounds together. Brown-outs are the classic bug here.
+**Power:** the actuators never draw from the ESP32's own 3.3 V regulator. See **§12 Power budget** and [docs/hardware/power.md](docs/hardware/power.md).
 
 **Dog-welfare rules** (these are non-negotiable):
 - Never continuous. Never harsh or ultrasonic.
@@ -201,13 +203,74 @@ Details: [docs/hardware/ir-presence.md](docs/hardware/ir-presence.md)
 
 ---
 
-## 12. MQTT and phone
+## 11a. Debug display and freeze button
+
+Details: [docs/hardware/display.md](docs/hardware/display.md)
+
+- **Display:** **Newhaven NHD-3.12-25664UCY2**: a 3.12" **256×64** yellow OLED with an SSD1322 controller, driven over **SPI** (VSPI).
+  - With a 6×8 font it shows **8 lines × 42 characters**, enough for a dense, live dashboard.
+  - It also teaches the third bus: SPI.
+  - Plug-and-play alternative: Adafruit 1.5" 128×128 grayscale SSD1327 (I²C/SPI).
+- **Pages:**
+  - **Overview:** the most important value from every subsystem, so it fits on one screen.
+  - Detail pages: **BLE**, **IR/PIR**, **Detector**, **Power**, **Network**.
+  - Page 1 is the default. A long press on the freeze button moves to the next page.
+- **Freeze button** (momentary, GPIO 17):
+  - Short press toggles **freeze**. The screen holds the current snapshot and shows a `FROZEN` banner with the snapshot's timestamp, while detection, logging and MQTT keep running underneath.
+  - Long press (>1 s) moves to the next page.
+- **Data flow:** each task publishes its latest values into one **telemetry snapshot** (a mutex-protected struct, copied out). The display task copies the snapshot at about 4 Hz and draws it. It never calls other tasks directly.
+- **After MQTT is working (v0.7.0):**
+  - **remove the freeze button** (the same telemetry is published over MQTT and can be viewed on the phone);
+  - **keep the display** as a live status screen;
+  - pages then auto-rotate every ~5 s, and a long press on the arm button moves to the next page.
+- **Night use:** the display dims after 30 s of no interaction and turns off when armed at night (settable). This stops OLED burn-in and keeps light off the dog's couch.
+
+---
+
+## 12. Power budget
+
+Details: [docs/hardware/power.md](docs/hardware/power.md)
+
+**Rails**
+
+| Rail | Source | Feeds |
+|---|---|---|
+| **5 V main** | Mean Well GST25A05 (5 V **4 A**), measured by an **INA260** | ESP32 DevKit VIN, MAX98357A, PCA9685 servo V+, 3.3 V aux regulator |
+| **3.3 V MCU** | The DevKit's own AMS1117 LDO | **The ESP32 only**, plus tiny sensors (STHS34PF80, PIR, INA260: under 5 mA total) |
+| **3.3 V aux** | **Pololu D24V10F3** buck (3.3 V, 1 A) | OLED display, DRV2605L + vibration motor, PCA9685 logic |
+
+**Worst-case current**
+
+| Load | Rail | Typical | Worst case |
+|---|---|---|---|
+| ESP32 (Wi-Fi + BLE active, TX peaks) | 3.3 V MCU | ~130 mA | ~400 mA peaks |
+| Sensors (STHS34PF80, PIR, INA260) | 3.3 V MCU | <2 mA | <5 mA |
+| OLED 256×64 (datasheet: ~146 mA at 50 % on, ≤255 mA at 100 % on) | 3.3 V aux | ~60 mA (text is mostly dark pixels) | 255 mA |
+| DRV2605L + ERM motor | 3.3 V aux | 0 (idle) | ~120 mA |
+| PCA9685 logic | 3.3 V aux | ~10 mA | ~10 mA |
+| **3.3 V aux total** → ≈ 270 mA at 5 V after buck efficiency | 5 V | | **~385 mA (38 % of 1 A)** |
+| MAX98357A + speaker (volume capped) | 5 V | ~20 mA | ~650 mA (3 W full scale) |
+| MG90D servo | 5 V | ~10 mA | ~700 mA–1 A (stall) |
+| **5 V total** (ESP32 + aux + amp + servo, worst case all at once) | 5 V | **~0.3 A** | **~2.4 A (60 % of 4 A)** |
+
+**Rules that keep the ESP32 from being a bottleneck**
+1. The DevKit's **3.3 V pin powers only the ESP32 and sensors drawing well under 50 mA**. Its AMS1117 runs hot above ~500 mA.
+2. **GPIO pins never power anything.** They carry signals only (ESP32 limit about 20 mA per pin; the LED uses ~5 mA through 330 Ω).
+3. Deter rounds are **sequential** (chime → rattle → flag), so the amp and servo peaks never stack. The firmware enforces this.
+4. **1000 µF** bulk capacitor at the servo input, 100 µF near the amp, and short, thick 5 V wiring with all grounds tied at one point.
+5. Brown-out detector on. The reset reason, brown-out count, and INA260 voltage/current (min, max, average) show on the display's **Power** page and are published over MQTT.
+6. **Re-check the budget at every milestone** that adds hardware. It's a line item in the PR template.
+
+---
+
+## 12b. MQTT and phone
 
 | Topic (`ck/<device-id>/…`) | Dir | QoS / retain | Payload |
 |---|---|---|---|
 | `availability` | out | 1, retained, LWT | `online` / `offline` |
 | `state` | out | 1, retained | JSON: armed, mode, warning_delay_s, rssi thresholds, fw version |
 | `event` | out | 1 | JSON: type (`warning`, `cancelled`, `deterred`, `cleared`, `tag_missing`, `tag_battery_low`), source, rssi, timestamp |
+| `telemetry` | out | 0 | JSON copy of the display's telemetry snapshot (RSSI, IR values, detector state, power), every ~2 s while debugging, otherwise every ~60 s |
 | `cmd/arm`, `cmd/mode`, `cmd/calibrate` | in | 1 | The device confirms by re-publishing `state` |
 
 - `<device-id>` = `couchkeeper-` + the last 3 bytes of the MAC.
@@ -232,14 +295,16 @@ Details: [docs/hardware/ir-presence.md](docs/hardware/ir-presence.md)
 
 | Function | Pins | Notes |
 |---|---|---|
-| **I²C bus 0, sensors:** STHS34PF80 (0x5A), optional TCA9548A (0x70) | SDA **21**, SCL **22** | 400 kHz |
+| **I²C bus 0, sensors:** STHS34PF80 (0x5A), INA260 power monitor (0x40), optional TCA9548A (0x70) | SDA **21**, SCL **22** | 400 kHz |
 | **I²C bus 1, actuators:** DRV2605L (**0x5A**), PCA9685 (0x40) | SDA **32**, SCL **33** | Separate bus because the DRV2605L and STHS34PF80 share address 0x5A |
 | **I²S** to the MAX98357A | BCLK **26**, LRC/WS **25**, DIN **27** | I2S0 |
+| **SPI (VSPI)** to the OLED display | SCLK **18**, MOSI **23**, CS **13**, D/C **14**, RST **16** | Write-only, so MISO is unused; 10 MHz to start |
 | PIR (the one GPIO sensor) | **35** | Input-only pin; the PIR drives the line |
 | Warning-delay knob | **34** | ADC1_CH6 |
 | Arm button | **4** | Internal pull-up, active LOW |
-| Status LED, external / onboard | **19** / **2** | 330 Ω series resistor |
-| Spare | 13, 14, 18, 23 | SPI (VSPI: 18/19/23) is free if we move the LED |
+| Freeze/page button (removed in v0.7.0) | **17** | Internal pull-up, active LOW |
+| Status LED, external / onboard | **19** / **2** | 330 Ω series resistor (~5 mA) |
+| Spare | 36, 39 (input-only) | |
 | **Avoid** | 0, 5, 12, 15 (strapping), 6–11 (flash) | |
 
 - UART0 is the USB console and log.
@@ -261,7 +326,10 @@ Couch-Keeper/
     pir/          GPIO ISR source
     detector/     state machine (pure)
     deterrent/    Deterrent interface + manager; audio (I²S), haptic (DRV2605L), servo (PCA9685)
-    ui/           button, LEDs, knob
+    ui/           buttons, LEDs, knob
+    telemetry/    shared snapshot of all live values (mutex-protected)
+    display/      SSD1322 SPI driver, font, dashboard pages, freeze logic
+    power/        INA260 driver, brown-out/reset-reason tracking
     storage/      NVS settings
     net/          Wi-Fi, MQTT, SNTP, schedule
   test/host/      detector, aggregator, RSSI filter, knob mapping, melody synth
@@ -273,10 +341,10 @@ Couch-Keeper/
 - **Tasks:**
   - the NimBLE host task + `ble_task`, `ir_task`;
   - the PIR interrupt → queue;
-  - `detector_task`, `deterrent_task`, `audio_task` (feeds I²S DMA), `ui_task`;
+  - `detector_task`, `deterrent_task`, `audio_task` (feeds I²S DMA), `ui_task`, `display_task` (~4 Hz), `power_task` (~10 Hz);
   - `net_task` (the MQTT client runs its own task).
   - The task watchdog stays on.
-- **Drivers:** we write our own small register-level drivers for the STHS34PF80, DRV2605L and PCA9685 to learn I²C properly. Check the ESP Component Registry first and record in an ADR whether we used a component or wrote our own.
+- **Drivers:** we write our own small register-level drivers for the STHS34PF80, DRV2605L, PCA9685, INA260 and SSD1322 to learn I²C and SPI properly. Check the ESP Component Registry first and record in an ADR whether we used a component or wrote our own.
 - **Flash:** the 4 MB part needs a custom partition table once Wi-Fi + NimBLE + MQTT/TLS + OTA + audio are all in, because the default 1 MB OTA slots are too small.
 
 ---
@@ -287,7 +355,7 @@ Couch-Keeper/
 - **[Conventional Commits](https://www.conventionalcommits.org/)**, e.g. `feat(deterrent): add servo flag twitch`.
 - **SemVer** tag per milestone (`v0.1.0` …), a `CHANGELOG.md`, and a GitHub Release with the firmware `.bin` attached.
 - **Tracking:** GitHub Issues + Project board, with one GitHub Milestone per roadmap row.
-- **PR template:** what/why, how it was tested on hardware, and a checklist (builds, formatted, docs updated, **CHECKPOINTS.md updated**).
+- **PR template:** what/why, how it was tested on hardware, and a checklist (builds, formatted, docs updated, **power budget re-checked if hardware was added**, **CHECKPOINTS.md updated**).
 - **CI** (GitHub Actions): `espressif/esp-idf-ci-action` firmware build (pinned version), a clang-format check, and host unit tests.
 
 ---
@@ -301,12 +369,13 @@ Each row is one or more PRs and ends with a tag. Work through them in order, and
 | **Step 0** | Planning docs committed on `docs/planning`, pushed, PR merged | Git / PR workflow |
 | **v0.0.1** | ESP-IDF installed, `blink` flashed, project skeleton, CI build, formatting | Toolchain, flashing, CI |
 | **v0.1.0** | I²S audio: melody synth + full chime catalogue, triggered by the BOOT button | I²S, DMA, first FreeRTOS task |
-| **v0.2.0** | I²C buses + DRV2605L haptic + PCA9685 servo flag + deterrent manager; 5 V power rail | I²C drivers, power design |
-| **v0.3.0** | IR presence: STHS34PF80 driver + PIR on GPIO; zone tuning; raw logging | Registers, ISRs, sensor tuning |
-| **v0.4.0** | BLE tag: NimBLE scan, RSSI filter, calibration mode | BLE, signal processing |
-| **v0.5.0** | Aggregator + detector FSM (fusion, warning, stand-up cancel, deter rounds, rate limit); arm button, LED, knob, NVS; host tests | State machines, ADC, NVS, unit testing |
-| **v0.6.0** | Raspberry Pi broker + Tailscale; device Wi-Fi + MQTT (availability, state, events, commands) | Networking, MQTT, secrets |
-| **v0.7.0** | Android dashboard + notifications, SNTP, bedtime schedule, event history, enclosure v1 | End-to-end IoT |
+| **v0.2.0** | **Power rails + debug display:** 5 V main + 3.3 V aux buck, INA260 power monitor, SPI OLED dashboard, freeze/page button, telemetry snapshot | Power design, SPI, I²C, display drivers |
+| **v0.3.0** | DRV2605L haptic + PCA9685 servo flag + deterrent manager (power checked on the display) | I²C drivers, actuators |
+| **v0.4.0** | IR presence: STHS34PF80 driver + PIR on GPIO; zone tuning with live values on the display | Registers, ISRs, sensor tuning |
+| **v0.5.0** | BLE tag: NimBLE scan, RSSI filter, calibration mode (RSSI live on the display) | BLE, signal processing |
+| **v0.6.0** | Aggregator + detector FSM (fusion, warning, stand-up cancel, deter rounds, rate limit); arm button, LED, knob, NVS; host tests | State machines, ADC, NVS, unit testing |
+| **v0.7.0** | Raspberry Pi broker + Tailscale; device Wi-Fi + MQTT (availability, state, events, commands, **telemetry**); **remove freeze button**, display auto-rotates pages | Networking, MQTT, secrets |
+| **v0.8.0** | Android dashboard + notifications, SNTP, bedtime schedule, event history, enclosure v1 | End-to-end IoT |
 | **v1.0.0** | OTA, Wi-Fi provisioning, MQTT TLS, watchdog/brown-out review, final enclosure, demo docs | Production hardening |
 
 ---
@@ -319,12 +388,13 @@ The exact part numbers and links are in **[docs/hardware/parts-list.md](docs/har
 |---|---|
 | v0.0.1 | ESP32 DevKit (have) · spare Espressif ESP32-DevKitC · quality breadboard + jumpers · Fluke multimeter |
 | v0.1.0 | Adafruit MAX98357A I²S amp · Adafruit 3 W 4 Ω enclosed speaker |
-| v0.2.0 | Adafruit DRV2605L · vibration motors · Adafruit PCA9685 · MG90D metal-gear servo · Mean Well 5 V 4 A supply + DC jack terminal · 1000 µF capacitor · STEMMA QT/Qwiic cables |
-| v0.3.0 | SparkFun STHS34PF80 Qwiic · SparkFun PIR Breakout (EKMC4607112K) |
-| v0.4.0 | IP67 BLE beacon tag (+ spare coin cell, collar holder) |
-| v0.5.0 | Panel-mount momentary button, LED + bezel, 10 kΩ linear panel pot + knob |
-| v0.6.0 | Raspberry Pi 4 (4 GB) + official PSU + case + endurance microSD |
-| v0.7.0 | ABS project enclosure, flag material |
+| v0.2.0 | Mean Well 5 V 4 A supply + DC jack terminal · Pololu D24V10F3 3.3 V buck · Adafruit INA260 · Newhaven NHD-3.12-25664UCY2 OLED (+ 2.54 mm headers) · freeze/page pushbutton · capacitors · STEMMA QT/Qwiic cables |
+| v0.3.0 | Adafruit DRV2605L · vibration motors · Adafruit PCA9685 · MG90D metal-gear servo |
+| v0.4.0 | SparkFun STHS34PF80 Qwiic · SparkFun PIR Breakout (EKMC4607112K) |
+| v0.5.0 | IP67 BLE beacon tag (+ spare coin cell, collar holder) |
+| v0.6.0 | Panel-mount momentary arm button, LED + bezel, 10 kΩ linear panel pot + knob |
+| v0.7.0 | Raspberry Pi 4 (4 GB) + official PSU + case + endurance microSD |
+| v0.8.0 | ABS project enclosure, flag material |
 | Optional | Logic analyzer · TCA9548A mux + 2nd STHS34PF80 |
 
 ---
@@ -336,6 +406,8 @@ The exact part numbers and links are in **[docs/hardware/parts-list.md](docs/har
 | BLE RSSI too noisy near the couch | Filtering + hysteresis + fusion with IR; calibration data; optional 2nd scanner later |
 | IR zone catches the floor beside the couch | Mounting angle, lens masking, STHS34PF80 thresholds; FUSION requires the tag as well |
 | Wi-Fi/BLE radio coexistence drops scan packets | Coexistence enabled, scan window tuning, longer RSSI window |
-| Servo/motor brown-out resets the ESP32 | Separate 5 V rail, bulk capacitor, brown-out logging |
+| Servo/motor brown-out resets the ESP32 | Separate 5 V rail, 3.3 V aux buck, bulk capacitors, sequential actuators, INA260 monitoring, brown-out logging |
+| DevKit 3.3 V regulator overloaded | Only the ESP32 and µA-level sensors use it; display, haptic and PCA9685 logic run from the Pololu buck |
+| OLED burn-in or light at night | Dims after 30 s, turns off when armed at night; mostly-dark text layout |
 | Dog habituates to the deterrent | Vary chimes, keep rounds short, pair with training; review event history |
 | Flash space on the 4 MB module | Custom partition table, NimBLE instead of Bluedroid, size reports in CI |

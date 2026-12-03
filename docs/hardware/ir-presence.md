@@ -5,9 +5,9 @@
 - I²C address **0x5A** (fixed). It runs on the 3.3 V Qwiic bus.
 - Outputs: **presence** flag (a still warm body), **motion** flag, **ambient-shock** flag (fast ambient changes, e.g. a heater turning on), and object/ambient temperature data.
 - Configurable: output data rate, averaging, presence/motion thresholds and hysteresis, low-pass filters.
-- Field of view is about 80°. Range depends on the size of the warm body. Expect a few metres for a large dog; measure it during v0.3.0.
+- Field of view is about 80°. Range depends on the size of the warm body. Expect a few metres for a large dog; measure it during v0.4.0.
 
-### Bring-up checklist (v0.3.0)
+### Bring-up checklist (v0.4.0)
 1. Run an I²C scan on bus 0 and confirm 0x5A answers.
 2. Read the `WHO_AM_I` register and check it against the datasheet value.
 3. Configure the ODR (start at 1–4 Hz) and averaging. Enable embedded functions (presence, motion).

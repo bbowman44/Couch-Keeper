@@ -14,7 +14,7 @@
 |---|---|
 | Current milestone | **Step 0**: planning docs |
 | Next action | Open and merge the `docs/planning` PR on GitHub, then start **v0.0.1** (install ESP-IDF) |
-| Blockers | None. Order the v0.0.1–v0.2.0 parts from [parts-list.md](docs/hardware/parts-list.md) |
+| Blockers | None. Order the v0.0.1–v0.3.0 parts from [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | _not installed yet_ |
 | Last updated | 2026-12-03 |
 
@@ -33,7 +33,7 @@
 - [ ] Create GitHub Milestones v0.0.1 … v1.0.0 and a Project board
 
 ## v0.0.1: Toolchain and skeleton
-- [ ] Order parts for v0.0.1–v0.2.0
+- [ ] Order parts for v0.0.1–v0.3.0
 - [ ] Identify the USB-serial chip on the DOIT board (CP2102 vs CH340) and install its driver
 - [ ] Install VS Code + ESP-IDF extension; install latest stable ESP-IDF; record the version above
 - [ ] Build, flash and monitor `hello_world` (via the extension **and** via `idf.py`)
@@ -45,7 +45,7 @@
 - [ ] Tag `v0.0.1`, start `CHANGELOG.md`
 
 ## v0.1.0: I²S audio and chimes
-- [ ] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27, VIN 5 V) and speaker
+- [ ] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27) and speaker. Until the v0.2.0 rails exist, power it from the DevKit's 5V/VIN pin (USB) at low volume
 - [ ] `bus/` component: I²S standard-mode TX channel
 - [ ] Melody synth (sine / soft-square + envelope) in `deterrent/audio`, with a software volume cap
 - [ ] Chime catalogue (arm, disarm, warning blip, all-clear, Couch-Keeper chime, knob tick, tag alert)
@@ -53,53 +53,71 @@
 - [ ] Host unit test for melody synth (sample counts, envelope bounds)
 - [ ] Tag `v0.1.0`
 
-## v0.2.0: Haptics, servo, power
-- [ ] Build the 5 V rail (Mean Well supply → DC jack terminal → 1000 µF cap), common ground
-- [ ] `bus/` I²C master bus 1 (SDA 32, SCL 33); I²C scan utility logs 0x40 and 0x5A
-- [ ] DRV2605L driver (register-level): init, ERM mode, play effect
-- [ ] PCA9685 driver: 50 Hz, servo angle → pulse width; flag pop-up + twitch + retract
-- [ ] `Deterrent` interface + deterrent manager (warning pulse, deter round, max rounds)
-- [ ] ADR 0004: own drivers vs ESP Component Registry
+## v0.2.0: Power rails and debug display
+- [ ] Check whether the DOIT board has a USB-to-VIN diode (see [power.md](docs/hardware/power.md) rule 5)
+- [ ] Build the 5 V main rail (Mean Well → DC jack terminal); measure 5.0 V with no load
+- [ ] Add the Pololu D24V10F3 3.3 V aux buck + decoupling; measure 3.3 V
+- [ ] `bus/` I²C master bus 0 (SDA 21, SCL 22) + I²C scan utility
+- [ ] INA260 driver (0x40): bus voltage, current, power; min/max/avg; compare with the multimeter
+- [ ] Brown-out detector on; reset reason + brown-out count stored in NVS
+- [ ] Set the NHD-3.12 OLED to 4-wire SPI (BS0/BS1), solder the header, wire to VSPI (18/23/13/14/16), power from 3.3 V aux
+- [ ] SSD1322 driver: init sequence, 4-bit framebuffer, DMA SPI flush; bitmap font
+- [ ] `telemetry/` snapshot + `display_task` (~4 Hz) with the Overview and Power pages
+- [ ] Freeze/page button on GPIO 17: short press = freeze with timestamp banner, long press = next page
+- [ ] Dim after 30 s; display-off setting for night
+- [ ] Fill in measured "typical" currents in [power.md](docs/hardware/power.md)
 - [ ] Tag `v0.2.0`
 
-## v0.3.0: IR presence
-- [ ] I²C bus 0 (SDA 21, SCL 22); STHS34PF80 at 0x5A
+## v0.3.0: Haptics and servo
+- [ ] `bus/` I²C master bus 1 (SDA 32, SCL 33); scan shows 0x40 (PCA9685) and 0x5A (DRV2605L)
+- [ ] DRV2605L on 3.3 V aux. Driver (register-level): init, ERM mode, play effect
+- [ ] PCA9685 (logic on 3.3 V aux, V+ on 5 V with 1000 µF): 50 Hz, angle → pulse width; flag pop-up + twitch + retract
+- [ ] `Deterrent` interface + deterrent manager (warning pulse, sequential deter round, max rounds)
+- [ ] Watch the Power page during a full deter round; record peak current; no brown-outs
+- [ ] ADR 0005: own drivers vs ESP Component Registry
+- [ ] Tag `v0.3.0`
+
+## v0.4.0: IR presence
+- [ ] STHS34PF80 at 0x5A on bus 0
 - [ ] STHS34PF80 driver: init, ODR, presence/motion thresholds + hysteresis, read flags
 - [ ] PIR on GPIO 35: ISR → queue (the one GPIO sensor)
 - [ ] `PresenceSource` interface; IR and PIR sources emit `PresenceEvent`s
-- [ ] Mount and aim per [couch-layout.md](docs/couch-layout.md); log raw data; tune thresholds; mask PIR lens
-- [ ] Tag `v0.3.0`
+- [ ] IR/PIR display page; mount and aim per [couch-layout.md](docs/couch-layout.md); tune thresholds using freeze; mask PIR lens
+- [ ] Tag `v0.4.0`
 
-## v0.4.0: BLE collar tag
+## v0.5.0: BLE collar tag
 - [ ] Configure the tag (interval ~500 ms, TX power, note UUID/major/minor) in the vendor app
 - [ ] NimBLE observer: passive scan, filter by UUID/major/minor; release Classic BT memory
 - [ ] RSSI filter (median 5 → EMA → hysteresis) + absence timeout, with host tests
-- [ ] Calibration mode: log RSSI at each position (see [ble-tag.md](docs/hardware/ble-tag.md)); record results
-- [ ] Tag `v0.4.0`
+- [ ] BLE display page; calibration at each position (see [ble-tag.md](docs/hardware/ble-tag.md)); record results
+- [ ] Tag `v0.5.0`
 
-## v0.5.0: Detection logic and UI
+## v0.6.0: Detection logic and UI
 - [ ] Aggregator with modes FUSION / BLE_ONLY / IR_ONLY / ANY (host tests)
 - [ ] Detector FSM: dwell, warning, stand-up/step-away cancel, deter rounds, cooldown, rate limit (host tests)
 - [ ] Arm button (GPIO 4) + status LEDs (19, 2); armed state in NVS
 - [ ] Warning-delay knob on GPIO 34 (ADC1): detents + hysteresis + tick feedback
+- [ ] Detector display page (state, timers, last transitions)
 - [ ] Kconfig options for defaults (mode, thresholds, dwell, cooldown, max rounds)
-- [ ] Whole-system test at the couch, armed overnight for a week; tune
-- [ ] Tag `v0.5.0`
-
-## v0.6.0: Broker and MQTT
-- [ ] Raspberry Pi: OS, Docker Compose, Mosquitto (auth), Tailscale; `server/` files in repo (no secrets)
-- [ ] Device Wi-Fi station with reconnect/backoff; secrets in git-ignored `sdkconfig.secrets`
-- [ ] MQTT: availability + LWT, retained state, events, `cmd/arm`, `cmd/mode`, `cmd/calibrate`
-- [ ] Verify Wi-Fi + BLE coexistence (scan packet rate before vs after Wi-Fi)
+- [ ] Whole-system test at the couch, armed overnight for a week; tune using freeze + display
 - [ ] Tag `v0.6.0`
 
-## v0.7.0: Phone and polish
-- [ ] Android MQTT dashboard: arm toggle, state, event list, notifications
+## v0.7.0: Broker and MQTT
+- [ ] Raspberry Pi: OS, Docker Compose, Mosquitto (auth), Tailscale; `server/` files in repo (no secrets)
+- [ ] Device Wi-Fi station with reconnect/backoff; secrets in git-ignored `sdkconfig.secrets`
+- [ ] MQTT: availability + LWT, retained state, events, `telemetry`, `cmd/arm`, `cmd/mode`, `cmd/calibrate`
+- [ ] Verify Wi-Fi + BLE coexistence (scan packet rate before vs after Wi-Fi)
+- [ ] Network display page
+- [ ] **Remove the freeze button**; display auto-rotates pages; arm-button long press = next page
+- [ ] Tag `v0.7.0`
+
+## v0.8.0: Phone and polish
+- [ ] Android MQTT dashboard: arm toggle, state, event list, telemetry, notifications
 - [ ] Remote access via Tailscale tested away from home
 - [ ] SNTP time; bedtime auto-arm schedule
 - [ ] Event history on the Pi
-- [ ] Enclosure v1 (button, LED, knob, speaker, motor against wall, flag slot)
-- [ ] Tag `v0.7.0`
+- [ ] Enclosure v1 (display window, button, LED, knob, speaker, motor against wall, flag slot)
+- [ ] Tag `v0.8.0`
 
 ## v1.0.0: Hardening
 - [ ] Custom partition table (2 OTA slots + LittleFS); OTA update from the Pi
@@ -116,3 +134,4 @@
 | Date | Session / model | What was done | Next |
 |---|---|---|---|
 | 2026-12-03 | Claude Code (Opus 5.5) | Planned the project across several revisions (mats → BLE + IR). Wrote all planning docs; removed build artifacts; pushed `docs/planning` | User opens + merges PR; start v0.0.1 |
+| 2026-12-03 | Claude Code (Opus 5.5) | Added the debug OLED (SPI) + freeze/page button, the power architecture (3.3 V aux buck, INA260) and the budget; ADR 0004; renumbered milestones v0.2–v0.8; pushed | Same as above |

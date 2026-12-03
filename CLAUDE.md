@@ -17,7 +17,7 @@ This is **Couch-Keeper**: ESP32 (ESP-IDF, C++23/C17) firmware plus docs for a de
 - **Hardware:** follow the pin and bus map in PLANNING.md §14. If you change a pin, update PLANNING.md and the hardware docs in the same PR.
 
 ## Scope guardrails
-- Detection is the BLE collar tag + STHS34PF80 IR + one PIR. Deterrents are the I²S chimes, the DRV2605L haptic motor and the PCA9685 servo flag. The backend is MQTT on a Raspberry Pi with an Android phone. Don't add other platforms or detection methods unless the owner asks.
+- Detection is the BLE collar tag + STHS34PF80 IR + one PIR. Deterrents are the I²S chimes, the DRV2605L haptic motor and the PCA9685 servo flag. Debugging uses the SPI OLED + freeze button, and power is monitored by the INA260. Re-check `docs/hardware/power.md` whenever hardware is added. The backend is MQTT on a Raspberry Pi with an Android phone. Don't add other platforms or detection methods unless the owner asks.
 - **Dog welfare rules are mandatory:** no continuous or harsh/ultrasonic sound, capped deter rounds, rate limit, cooldown, nothing active on the collar. See `docs/sound-design.md`.
 
 ## Before ending a session
