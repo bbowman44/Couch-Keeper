@@ -1,4 +1,4 @@
-# Couch-Keeper — Project Plan
+# Couch-Keeper — Project Plan - test push
 
 > An ESP32 device that keeps a large dog (50+ lb) off a 6-cushion sectional, mainly overnight.
 > A BLE collar tag combined with an infrared presence sensor works out that **the dog** is **at the couch**.
