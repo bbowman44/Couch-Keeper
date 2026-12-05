@@ -52,7 +52,7 @@ Every technical explanation should include **where to read more**, in order of p
 4. **Well-regarded books and articles** for algorithms and practice (see [learning/resources.md](learning/resources.md)).
 
 Rules:
-- Give a link, plus a section, chapter or register name where possible ("STHS34PF80 datasheet, §8 Embedded functions").
+- Give a link, plus a section, chapter or register name where possible ("LD2450 serial protocol, target data frame format").
 - If the AI can't cite a source, it **says so** and labels the statement as unverified.
 - Never invent a link. When unsure, name the document and section and let the owner search for it.
 

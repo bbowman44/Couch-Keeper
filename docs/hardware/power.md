@@ -10,8 +10,9 @@ Goal: every part gets clean power, and **the ESP32 never becomes the bottleneck*
         │
         ├── 1000 µF bulk cap ── PCA9685 V+ ── MG90D servo
         ├── 100 µF ─────────── MAX98357A VIN ── speaker
-        ├── ESP32 DevKit VIN ── (onboard AMS1117) ── 3.3 V MCU: ESP32 + STHS34PF80 + PIR + INA260 logic
-        └── Pololu D24V10F3 ── 3.3 V aux (1 A): OLED · DRV2605L + motor · PCA9685 logic
+        ├── 100 µF ─────────── HLK-LD2450 radar (5 V)
+        ├── ESP32 DevKit VIN ── (onboard AMS1117) ── 3.3 V MCU: ESP32 + INA260 logic
+        └── Pololu D24V10F3 ── 3.3 V aux (1 A): OLED · C4001 radar · DRV2605L + motor · PCA9685 logic
  All GND tied at one star point at the terminal block.
 ```
 
@@ -19,17 +20,17 @@ Goal: every part gets clean power, and **the ESP32 never becomes the bottleneck*
 | Load | Rail | Typical | Worst case | Source of figure |
 |---|---|---|---|---|
 | ESP32 (Wi-Fi + BLE) | 3.3 V MCU | ~130 mA | ~400 mA peaks | ESP32 datasheet (TX peaks) |
-| STHS34PF80 | 3.3 V MCU | ~10 µA | <1 mA | SparkFun docs |
-| Panasonic PIR (170 µA version) | 3.3 V MCU | 0.17 mA | 0.3 mA | SparkFun |
 | INA260 | 3.3 V MCU | ~1 mA | ~1 mA | TI datasheet |
-| **3.3 V MCU total** | DevKit AMS1117 | ~135 mA | ~405 mA | |
+| **3.3 V MCU total** | DevKit AMS1117 | ~131 mA | ~401 mA | |
 | OLED NHD-3.12 | 3.3 V aux | ~60 mA (mostly-dark text) | 255 mA | Newhaven datasheet |
+| DFRobot C4001 radar | 3.3 V aux | ~70 mA (estimate) | ~100 mA (estimate) | Not published in what we found: **measure** |
 | DRV2605L + ERM motor | 3.3 V aux | 0 | ~120 mA | Motor rating |
 | PCA9685 logic | 3.3 V aux | ~10 mA | ~10 mA | NXP datasheet |
-| **3.3 V aux total** | Pololu 1 A | ~70 mA | **~385 mA (38 %)** | |
+| **3.3 V aux total** | Pololu 1 A | ~140 mA | **~485 mA (49 %)** | |
+| HLK-LD2450 radar | 5 V | ~90 mA | ~120 mA | Third-party figures: **measure** |
 | MAX98357A + 4 Ω speaker | 5 V | ~20 mA | ~650 mA at 3 W (volume is capped well below) | Maxim datasheet |
 | MG90D servo | 5 V | ~10 mA | ~700 mA–1 A stall | Typical micro servo |
-| **5 V total** (incl. ~270 mA for aux at worst, ~400 mA for the DevKit) | Mean Well 4 A | **~0.3 A** | **~2.4 A (60 %)** | |
+| **5 V total** (incl. ~355 mA for aux at worst, ~400 mA for the DevKit, ~120 mA LD2450) | Mean Well 4 A | **~0.45 A** | **~2.6 A (65 %)** | |
 
 These are estimates. **Measure them** with the INA260 on the display's Power page and with the multimeter, then replace the "typical" column with real numbers.
 
