@@ -13,11 +13,11 @@
 
 | Field | Value |
 |---|---|
-| Current milestone | **Step 0**: planning docs |
-| Next action | Open and merge the `docs/planning` PR on GitHub, then start **v0.0.1** (install ESP-IDF) |
-| Blockers | None. Order the v0.0.1–v0.3.0 parts from [parts-list.md](docs/hardware/parts-list.md) |
+| Current milestone | **v0.0.1**: toolchain and skeleton |
+| Next action | v0.0.1 reading list, identify the board's USB-serial chip, install the ESP-IDF VS Code extension |
+| Blockers | None (v0.0.1–v0.3.0 parts ordered; hello_world/blink need only the board) |
 | ESP-IDF version (pinned) | _not installed yet_ |
-| Last updated | 2026-12-03 |
+| Last updated | 2026-12-05 |
 
 ---
 
@@ -27,17 +27,18 @@
 - [x] Write PLANNING.md, CHECKPOINTS.md, CLAUDE.md, README.md, ADRs, hardware docs, parts list (2026-12-03, `docs/planning`)
 - [x] Remove MSVC placeholder build artifacts; add `.gitignore` / `.gitattributes` (2026-12-03, `docs/planning`)
 - [x] Push `docs/planning` (2026-12-03, commit 1e30003)
-- [ ] Open the PR on GitHub (`gh` CLI not installed; use https://github.com/bbowman44/Couch-Keeper/pull/new/docs/planning)
+- [x] Open the PR on GitHub (2026-12-03, PR #1)
 - [x] Add the learning-first AI policy, reading list and journal (ADR 0005) (2026-12-03, `docs/planning`)
-- [ ] Turn off inline AI code completion in VS Code for this workspace (LEARNING-POLICY §6)
-- [ ] User reviews and **merges** the PR into `main`
+- [x] Turn off inline AI code completion in VS Code for this workspace (LEARNING-POLICY §6) (2026-12-05)
+- [x] User reviews and **merges** the PR into `main` (2026-12-05, PR #1, merge b47fa7c)
 - [ ] Optional: install GitHub CLI (`winget install GitHub.cli`) so future PRs can be opened from the terminal
-- [ ] Enable branch protection on `main` (require PR; later, require CI)
-- [ ] Create GitHub Milestones v0.0.1 … v1.0.0 and a Project board
+- [x] Enable branch protection on `main` (require PR; later, require CI) (2026-12-05)
+- [x] Create GitHub Milestones v0.0.1 … v1.0.0 and a Project board (2026-12-05)
+- [ ] Set the repo About description and topics
 
 ## v0.0.1: Toolchain and skeleton
 - [ ] 📚 Read the v0.0.1 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] Order parts for v0.0.1–v0.3.0
+- [x] Order parts for v0.0.1–v0.3.0 (2026-12-05)
 - [ ] Identify the USB-serial chip on the DOIT board (CP2102 vs CH340) and install its driver
 - [ ] Install VS Code + ESP-IDF extension; install latest stable ESP-IDF; record the version above
 - [ ] Build, flash and monitor `hello_world` (via the extension **and** via `idf.py`)
@@ -159,3 +160,4 @@
 | 2026-12-03 | Claude Code (Opus 5.5) | Planned the project across several revisions (mats → BLE + IR). Wrote all planning docs; removed build artifacts; pushed `docs/planning` | User opens + merges PR; start v0.0.1 |
 | 2026-12-03 | Claude Code (Opus 5.5) | Added the debug OLED (SPI) + freeze/page button, the power architecture (3.3 V aux buck, INA260) and the budget; ADR 0004; renumbered milestones v0.2–v0.8; pushed | Same as above |
 | 2026-12-03 | Claude Code (Opus 5.5) | Added the learning-first AI policy (AI as teacher, not author), reading lists per milestone, the journal, AGENTS.md + Copilot instructions, ADR 0005; pushed. AI help: wrote docs only, no project code | Same as above |
+| 2026-12-05 | Claude Code (Opus 5.5) | Owner merged PR #1 and finished Step 0 housekeeping (branch protection, milestones, project board, inline AI off, parts ordered). Checkpoints updated. AI help: docs only | v0.0.1 toolchain |
