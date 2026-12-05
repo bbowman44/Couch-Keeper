@@ -25,7 +25,7 @@
 | [CLAUDE.md](CLAUDE.md) | Rules for AI assistant sessions working in this repo |
 | [docs/hardware/parts-list.md](docs/hardware/parts-list.md) | Exact parts to buy, with part numbers and links |
 | [docs/adr/](docs/adr/) | Why each major decision was made |
-| [docs/hardware/](docs/hardware/) | Per-subsystem hardware notes (BLE tag, IR presence, deterrents, **debug display**, **power budget**) |
+| [docs/hardware/](docs/hardware/) | Per-subsystem hardware notes (BLE tag, mmWave radar, deterrents, **debug display**, **power budget**) |
 | [docs/sound-design.md](docs/sound-design.md) | Chime catalogue and dog-welfare rules |
 | [docs/couch-layout.md](docs/couch-layout.md) | Couch zones and sensor mounting spots |
 
@@ -34,7 +34,7 @@
 ## 1. Scope
 
 **In scope**
-- Detection by a **BLE collar tag** (identity + proximity) **plus** an **IR presence sensor** (a warm body in the couch zone).
+- Detection by a **BLE collar tag** (identity + proximity) **plus** two **mmWave radars**: an LD2450 for X/Y zone tracking and a C4001 for still presence and range.
 - The device is armed at bedtime, or on demand from a button or the phone.
 - A two-stage response: a gentle **warning**, then a **deterrent** (chime + vibration rattle + servo pop-up flag).
 - **MQTT** to a self-hosted broker on a Raspberry Pi, with an **Android** phone for alerts and arm/disarm.
@@ -61,36 +61,38 @@
 | Signal | Sensor | Tells us | Its weakness (covered by the other) |
 |---|---|---|---|
 | **Identity + proximity** | BLE beacon tag on the collar, scanned by the ESP32's on-chip radio (NimBLE) | *It's the dog*, and he's within ~1–2 m | RSSI is noisy and can't pinpoint the couch |
-| **Presence in the couch zone** | **STHS34PF80** IR presence + motion sensor (I²C) aimed across the seats | *A warm body is in the zone*, moving **or lying still** | Can't tell a dog from a person |
-| **Second approach angle** (the project's one GPIO sensor) | **Panasonic EKMC PIR** (digital output → GPIO interrupt) | Motion from another direction, e.g. the chaise end | Motion only; on/off only |
+| **Position in the couch zones** | **HLK-LD2450** 24 GHz mmWave tracking radar (**UART**) facing the couch | *A body is inside a couch zone*: up to 3 targets with **X/Y position (mm) and speed**, about 6 m range, ±60° wide | Can't tell a dog from a person; may drop a target that lies completely still |
+| **Still presence + distance** | **DFRobot C4001** 24 GHz mmWave presence radar (**I²C**), aimed at the couch with a min/max **range window** | *Someone is there, even sitting or sleeping*, and how far away | No left/right position; can't tell a dog from a person |
 
 ### Default rule: `FUSION`
-`armed` **AND** `tag RSSI ≥ rssi_in` (filtered, with hysteresis) **AND** `IR presence or motion in zone`.
+`armed` **AND** `tag RSSI ≥ rssi_in` (filtered, with hysteresis) **AND** (`LD2450 target inside a couch zone` **OR** (`C4001 presence inside the couch range window` while the zone was entered in the last N s)).
 - A person on the couch without the tag does **not** trigger it.
 - The dog wandering elsewhere in the room does **not** trigger it.
+- A dog that jumps up and then lies still stays detected: the C4001 sees still presence, and the BLE tag stays near.
 
-Other modes (Kconfig default; later settable over MQTT and saved in NVS): `BLE_ONLY`, `IR_ONLY`, `ANY`.
+Other modes (Kconfig default; later settable over MQTT and saved in NVS): `BLE_ONLY`, `RADAR_ONLY`, `ANY`.
 
-### About "distance"
-IR sensors don't measure distance. The zone is shaped by:
-- **mounting position and angle**,
-- **lens masking** on the PIR,
-- **detection thresholds** (STHS34PF80 registers).
+### Range and zones
+mmWave radar measures **distance and angle directly**, so the "couch area" is defined in software, not by aiming tricks:
+- **Zones (LD2450):** up to 3 rectangles in radar coordinates (X = left/right, Y = distance, in mm). That's one each for the **chaise (C1)**, **section A** and **section B**. The radar can filter them itself (zone-filter command), and the firmware also checks them with its own point-in-polygon test, which handles the L-shape exactly and teaches the geometry.
+- **Range window (C4001):** set a minimum and maximum detection distance so it only reports presence at couch depth.
+- **Hold time:** a target that disappears from a zone counts as "still there" for a few seconds before it's dropped, so radar flicker doesn't cancel a warning.
+- **BLE:** the RSSI threshold sets how close the tag has to be.
 
-The BLE **RSSI threshold** sets how close the tag has to be. All of these are tuned in a **calibration mode**.
+All of these are tuned in a **calibration mode** with live X/Y, distance and RSSI on the debug display.
 
-### Why not a plain PIR as the main sensor
-A classic PIR only sees *motion*. A dog that jumps up and then lies still becomes invisible to it. The STHS34PF80 also reports **stationary presence**, so it's the primary IR sensor, and the PIR covers a second angle.
+### Why mmWave instead of PIR or IR sensors
+PIR sees only *motion*, and IR presence sensors only report "warm body in the cone". mmWave gives **position, distance, speed and still presence** with nothing under the cushions, and it's unaffected by sunlight or room temperature. ([ADR 0006](docs/adr/0006-mmwave-radar-detection.md))
 
 ---
 
 ## 4. System architecture
 
 ```
- BleTagSource (NimBLE scan) ───────┐
- IrPresenceSource (STHS34PF80, I²C)├──► PresenceEvent queue ──► Aggregator ──► Detector FSM
- PirSource (GPIO interrupt) ───────┘    {source, present,        (FUSION | BLE_ONLY |   │
-                                         rssi, timestamp}         IR_ONLY | ANY)       │
+ BleTagSource (NimBLE scan) ─────────┐
+ ZoneRadarSource (LD2450, UART2) ────├──► PresenceEvent queue ──► Aggregator ──► Detector FSM
+ RangeRadarSource (C4001, I²C) ──────┘    {source, zone, x, y,    (FUSION | BLE_ONLY |   │
+                                           dist, rssi, timestamp}  RADAR_ONLY | ANY)     │
  UI: arm button · status LED · warning-delay knob (ADC) ──────────────────────────────►│
                                                                                        ▼
        Deterrent manager ──► Audio (I²S · MAX98357A) · Haptic (I²C · DRV2605L) · Servo flag (I²C · PCA9685)
@@ -186,21 +188,23 @@ Details: [docs/hardware/ble-tag.md](docs/hardware/ble-tag.md)
 
 ---
 
-## 10. IR presence
+## 10. mmWave radar: range and zone detection
 
-Details: [docs/hardware/ir-presence.md](docs/hardware/ir-presence.md)
+Details: [docs/hardware/mmwave-radar.md](docs/hardware/mmwave-radar.md)
 
-- **STHS34PF80** (ST) on the SparkFun Qwiic breakout:
-  - **I²C**, address 0x5A, ~80° field of view;
-  - presence, motion and ambient-shock flags, with configurable thresholds and hysteresis;
-  - low power.
-  - Mounted low on the console table or wall, aimed across the seats.
-  - Polled over I²C at first. Its INT pin is an optional later upgrade.
-- **Panasonic EKMC4607112K PIR** on the SparkFun breakout:
-  - 5 m range, 90°×90° field;
-  - digital output on the project's **single GPIO sensor** input;
-  - covers the second approach angle. Mask the lens with tape to narrow the cone.
-- **Expansion:** the STHS34PF80 address is fixed, so a second one goes behind a **TCA9548A I²C multiplexer**.
+- **HLK-LD2450** (Hi-Link), the zone tracker:
+  - 24 GHz; tracks up to **3 targets** with X/Y position and speed;
+  - about **6 m** range, **±60°** azimuth, ±35° pitch (Hi-Link manual);
+  - **UART** at 256000 baud, 8N1, on **UART2** (RX GPIO 16, TX GPIO 17). 5 V supply, 3.3 V TTL logic;
+  - **zone filtering:** 3 rectangular zones, include or exclude, set by a UART command. Our zones map to the chaise, section A and section B;
+  - parsing its binary frames (header, target records, footer) is a core UART learning task.
+- **DFRobot C4001 (SEN0610)**, the still-presence and range radar:
+  - 24 GHz FMCW; presence up to ~8 m and motion up to ~12 m; 100°×80° beam;
+  - detects people **sitting or sleeping**, which covers a dog lying still;
+  - **I²C** (address 0x2A) on bus 0, or UART at 9600 baud. We use I²C;
+  - set a **min/max detection range** so only couch depth counts.
+- **Mounting:** about 1–1.5 m high on the wall facing the couch, tilted slightly down so all three sections fit inside ±60°. Keep the ceiling fan, swaying plants and curtains out of the beam (moving objects make radar targets) or use exclusion zones.
+- **Why two radars?** The LD2450 gives *where*; the C4001 confirms *still there*. Either can be the only radar in `RADAR_ONLY` tests.
 
 ---
 
@@ -223,9 +227,9 @@ Details: [docs/hardware/display.md](docs/hardware/display.md)
   - Plug-and-play alternative: Adafruit 1.5" 128×128 grayscale SSD1327 (I²C/SPI).
 - **Pages:**
   - **Overview:** the most important value from every subsystem, so it fits on one screen.
-  - Detail pages: **BLE**, **IR/PIR**, **Detector**, **Power**, **Network**.
+  - Detail pages: **BLE**, **Radar** (LD2450 targets X/Y + zone hits, C4001 distance), **Detector**, **Power**, **Network**.
   - Page 1 is the default. A long press on the freeze button moves to the next page.
-- **Freeze button** (momentary, GPIO 17):
+- **Freeze button** (momentary, GPIO 39 with an external 10 kΩ pull-up, since input-only pins have no internal pull-ups):
   - Short press toggles **freeze**. The screen holds the current snapshot and shows a `FROZEN` banner with the snapshot's timestamp, while detection, logging and MQTT keep running underneath.
   - Long press (>1 s) moves to the next page.
 - **Data flow:** each task publishes its latest values into one **telemetry snapshot** (a mutex-protected struct, copied out). The display task copies the snapshot at about 4 Hz and draws it. It never calls other tasks directly.
@@ -245,23 +249,25 @@ Details: [docs/hardware/power.md](docs/hardware/power.md)
 
 | Rail | Source | Feeds |
 |---|---|---|
-| **5 V main** | Mean Well GST25A05 (5 V **4 A**), measured by an **INA260** | ESP32 DevKit VIN, MAX98357A, PCA9685 servo V+, 3.3 V aux regulator |
-| **3.3 V MCU** | The DevKit's own AMS1117 LDO | **The ESP32 only**, plus tiny sensors (STHS34PF80, PIR, INA260: under 5 mA total) |
-| **3.3 V aux** | **Pololu D24V10F3** buck (3.3 V, 1 A) | OLED display, DRV2605L + vibration motor, PCA9685 logic |
+| **5 V main** | Mean Well GST25A05 (5 V **4 A**), measured by an **INA260** | ESP32 DevKit VIN, **LD2450 radar**, MAX98357A, PCA9685 servo V+, 3.3 V aux regulator |
+| **3.3 V MCU** | The DevKit's own AMS1117 LDO | **The ESP32 only**, plus the INA260 (~1 mA) |
+| **3.3 V aux** | **Pololu D24V10F3** buck (3.3 V, 1 A) | OLED display, **C4001 radar**, DRV2605L + vibration motor, PCA9685 logic |
 
 **Worst-case current**
 
 | Load | Rail | Typical | Worst case |
 |---|---|---|---|
 | ESP32 (Wi-Fi + BLE active, TX peaks) | 3.3 V MCU | ~130 mA | ~400 mA peaks |
-| Sensors (STHS34PF80, PIR, INA260) | 3.3 V MCU | <2 mA | <5 mA |
+| INA260 | 3.3 V MCU | ~1 mA | ~1 mA |
+| C4001 mmWave radar (estimate; measure it) | 3.3 V aux | ~70 mA | ~100 mA |
+| LD2450 mmWave radar (third-party figures 90–120 mA; measure it) | 5 V | ~90 mA | ~120 mA |
 | OLED 256×64 (datasheet: ~146 mA at 50 % on, ≤255 mA at 100 % on) | 3.3 V aux | ~60 mA (text is mostly dark pixels) | 255 mA |
 | DRV2605L + ERM motor | 3.3 V aux | 0 (idle) | ~120 mA |
 | PCA9685 logic | 3.3 V aux | ~10 mA | ~10 mA |
-| **3.3 V aux total** → ≈ 270 mA at 5 V after buck efficiency | 5 V | | **~385 mA (38 % of 1 A)** |
+| **3.3 V aux total** → ≈ 355 mA at 5 V after buck efficiency | 5 V | | **~485 mA (49 % of 1 A)** |
 | MAX98357A + speaker (volume capped) | 5 V | ~20 mA | ~650 mA (3 W full scale) |
 | MG90D servo | 5 V | ~10 mA | ~700 mA–1 A (stall) |
-| **5 V total** (ESP32 + aux + amp + servo, worst case all at once) | 5 V | **~0.3 A** | **~2.4 A (60 % of 4 A)** |
+| **5 V total** (ESP32 + aux + LD2450 + amp + servo, worst case all at once) | 5 V | **~0.45 A** | **~2.6 A (65 % of 4 A)** |
 
 **Rules that keep the ESP32 from being a bottleneck**
 1. The DevKit's **3.3 V pin powers only the ESP32 and sensors drawing well under 50 mA**. Its AMS1117 runs hot above ~500 mA.
@@ -280,7 +286,7 @@ Details: [docs/hardware/power.md](docs/hardware/power.md)
 | `availability` | out | 1, retained, LWT | `online` / `offline` |
 | `state` | out | 1, retained | JSON: armed, mode, warning_delay_s, rssi thresholds, fw version |
 | `event` | out | 1 | JSON: type (`warning`, `cancelled`, `deterred`, `cleared`, `tag_missing`, `tag_battery_low`), source, rssi, timestamp |
-| `telemetry` | out | 0 | JSON copy of the display's telemetry snapshot (RSSI, IR values, detector state, power), every ~2 s while debugging, otherwise every ~60 s |
+| `telemetry` | out | 0 | JSON copy of the display's telemetry snapshot (RSSI, radar targets/zones/distance, detector state, power), every ~2 s while debugging, otherwise every ~60 s |
 | `cmd/arm`, `cmd/mode`, `cmd/calibrate` | in | 1 | The device confirms by re-publishing `state` |
 
 - `<device-id>` = `couchkeeper-` + the last 3 bytes of the MAC.
@@ -305,17 +311,17 @@ Details: [docs/hardware/power.md](docs/hardware/power.md)
 
 | Function | Pins | Notes |
 |---|---|---|
-| **I²C bus 0, sensors:** STHS34PF80 (0x5A), INA260 power monitor (0x40), optional TCA9548A (0x70) | SDA **21**, SCL **22** | 400 kHz |
-| **I²C bus 1, actuators:** DRV2605L (**0x5A**), PCA9685 (0x40) | SDA **32**, SCL **33** | Separate bus because the DRV2605L and STHS34PF80 share address 0x5A |
+| **I²C bus 0, sensors:** C4001 radar (0x2A), INA260 power monitor (0x40) | SDA **21**, SCL **22** | 400 kHz (check the C4001's maximum I²C clock in its wiki) |
+| **I²C bus 1, actuators:** DRV2605L (**0x5A**), PCA9685 (0x40) | SDA **32**, SCL **33** | Actuators on their own bus, so sensor traffic and actuator commands stay apart |
 | **I²S** to the MAX98357A | BCLK **26**, LRC/WS **25**, DIN **27** | I2S0 |
-| **SPI (VSPI)** to the OLED display | SCLK **18**, MOSI **23**, CS **13**, D/C **14**, RST **16** | Write-only, so MISO is unused; 10 MHz to start |
-| PIR (the one GPIO sensor) | **35** | Input-only pin; the PIR drives the line |
+| **SPI (VSPI)** to the OLED display | SCLK **18**, MOSI **23**, CS **5**, D/C **14**, RST **13** | Write-only, so MISO is unused; 10 MHz to start. GPIO 5 is VSPI's native CS and idles high, which is what this strapping pin needs at boot |
+| **UART2** to the LD2450 radar | RX **16** (← radar TX), TX **17** (→ radar RX) | 256000 baud 8N1; the DevKit labels these RX2/TX2 |
 | Warning-delay knob | **34** | ADC1_CH6 |
 | Arm button | **4** | Internal pull-up, active LOW |
-| Freeze/page button (removed in v0.7.0) | **17** | Internal pull-up, active LOW |
+| Freeze/page button (removed in v0.7.0) | **39** | Input-only: **external 10 kΩ pull-up** to 3.3 V, active LOW |
 | Status LED, external / onboard | **19** / **2** | 330 Ω series resistor (~5 mA) |
-| Spare | 36, 39 (input-only) | |
-| **Avoid** | 0, 5, 12, 15 (strapping), 6–11 (flash) | |
+| Spare | 35, 36 (input-only), 15 | C4001 OUT pin could go to 35 later (optional) |
+| **Avoid** | 0, 12 (strapping, never drive at boot), 6–11 (flash) | 2, 5 and 15 are also strapping pins: 2 (LED) and 5 (idle-high CS) are safe as used; leave 15 for last |
 
 - UART0 is the USB console and log.
 - **I²C pull-ups:** each breakout has its own. With several boards on one bus, check the combined pull-up value and cut extra pull-up jumpers if it falls below about 2 kΩ.
@@ -332,8 +338,8 @@ Couch-Keeper/
     bus/          I²C master buses (i2c_master driver), I²S channel setup
     presence/     PresenceSource, PresenceEvent, Aggregator (pure)
     ble_tag/      NimBLE scan, RSSI filter, calibration
-    ir_presence/  STHS34PF80 register-level driver
-    pir/          GPIO ISR source
+    radar_zone/   LD2450 UART frame parser, zone config commands, point-in-polygon zones
+    radar_range/  C4001 I²C driver, range window
     detector/     state machine (pure)
     deterrent/    Deterrent interface + manager; audio (I²S), haptic (DRV2605L), servo (PCA9685)
     ui/           buttons, LEDs, knob
@@ -349,12 +355,11 @@ Couch-Keeper/
 ```
 
 - **Tasks:**
-  - the NimBLE host task + `ble_task`, `ir_task`;
-  - the PIR interrupt → queue;
+  - the NimBLE host task + `ble_task`, `radar_zone_task` (UART event queue), `radar_range_task`;
   - `detector_task`, `deterrent_task`, `audio_task` (feeds I²S DMA), `ui_task`, `display_task` (~4 Hz), `power_task` (~10 Hz);
   - `net_task` (the MQTT client runs its own task).
   - The task watchdog stays on.
-- **Drivers:** we write our own small register-level drivers for the STHS34PF80, DRV2605L, PCA9685, INA260 and SSD1322 to learn I²C and SPI properly. Check the ESP Component Registry first and record in an ADR whether we used a component or wrote our own.
+- **Drivers:** we write our own small register-level drivers for the LD2450 (UART protocol), C4001, DRV2605L, PCA9685, INA260 and SSD1322 to learn UART, I²C and SPI properly. Check the ESP Component Registry first and record in an ADR whether we used a component or wrote our own.
 - **Flash:** the 4 MB part needs a custom partition table once Wi-Fi + NimBLE + MQTT/TLS + OTA + audio are all in, because the default 1 MB OTA slots are too small.
 
 ---
@@ -388,7 +393,7 @@ Every milestone starts with its reading list in [docs/learning/resources.md](doc
 | **v0.1.0** | I²S audio: melody synth + full chime catalogue, triggered by the BOOT button | I²S, DMA, first FreeRTOS task |
 | **v0.2.0** | **Power rails + debug display:** 5 V main + 3.3 V aux buck, INA260 power monitor, SPI OLED dashboard, freeze/page button, telemetry snapshot | Power design, SPI, I²C, display drivers |
 | **v0.3.0** | DRV2605L haptic + PCA9685 servo flag + deterrent manager (power checked on the display) | I²C drivers, actuators |
-| **v0.4.0** | IR presence: STHS34PF80 driver + PIR on GPIO; zone tuning with live values on the display | Registers, ISRs, sensor tuning |
+| **v0.4.0** | mmWave radar: LD2450 UART frame parser + couch zones (radar-side filter + own polygon check), C4001 I²C range window; calibration with live X/Y on the display | UART protocols, binary parsing, geometry, sensor tuning |
 | **v0.5.0** | BLE tag: NimBLE scan, RSSI filter, calibration mode (RSSI live on the display) | BLE, signal processing |
 | **v0.6.0** | Aggregator + detector FSM (fusion, warning, stand-up cancel, deter rounds, rate limit); arm button, LED, knob, NVS; host tests | State machines, ADC, NVS, unit testing |
 | **v0.7.0** | Raspberry Pi broker + Tailscale; device Wi-Fi + MQTT (availability, state, events, commands, **telemetry**); **remove freeze button**, display auto-rotates pages | Networking, MQTT, secrets |
@@ -407,12 +412,12 @@ The exact part numbers and links are in **[docs/hardware/parts-list.md](docs/har
 | v0.1.0 | Adafruit MAX98357A I²S amp · Adafruit 3 W 4 Ω enclosed speaker |
 | v0.2.0 | Mean Well 5 V 4 A supply + DC jack terminal · Pololu D24V10F3 3.3 V buck · Adafruit INA260 · Newhaven NHD-3.12-25664UCY2 OLED (+ 2.54 mm headers) · freeze/page pushbutton · capacitors · STEMMA QT/Qwiic cables |
 | v0.3.0 | Adafruit DRV2605L · vibration motors · Adafruit PCA9685 · MG90D metal-gear servo |
-| v0.4.0 | SparkFun STHS34PF80 Qwiic · SparkFun PIR Breakout (EKMC4607112K) |
+| v0.4.0 | Hi-Link HLK-LD2450 mmWave radar · DFRobot C4001 (SEN0610) mmWave radar · wall mount / bracket |
 | v0.5.0 | IP67 BLE beacon tag (+ spare coin cell, collar holder) |
 | v0.6.0 | Panel-mount momentary arm button, LED + bezel, 10 kΩ linear panel pot + knob |
 | v0.7.0 | Raspberry Pi 4 (4 GB) + official PSU + case + endurance microSD |
 | v0.8.0 | ABS project enclosure, flag material |
-| Optional | Logic analyzer · TCA9548A mux + 2nd STHS34PF80 |
+| Optional | Logic analyzer · USB-to-TTL serial adapter (for the vendor's PC config tool) |
 
 ---
 
@@ -420,8 +425,10 @@ The exact part numbers and links are in **[docs/hardware/parts-list.md](docs/har
 
 | Risk | Mitigation |
 |---|---|
-| BLE RSSI too noisy near the couch | Filtering + hysteresis + fusion with IR; calibration data; optional 2nd scanner later |
-| IR zone catches the floor beside the couch | Mounting angle, lens masking, STHS34PF80 thresholds; FUSION requires the tag as well |
+| BLE RSSI too noisy near the couch | Filtering + hysteresis + fusion with radar; calibration data; optional 2nd scanner later |
+| Radar zone catches the floor beside the couch | Tight zone rectangles/polygons from calibration data; FUSION requires the tag as well |
+| Ceiling fan, curtains or plants show up as radar targets | Mount so they're out of the beam; exclusion zones; ignore targets with no BLE tag nearby |
+| LD2450 drops a dog lying still | C4001 still-presence + zone hold time + BLE tag still near |
 | Wi-Fi/BLE radio coexistence drops scan packets | Coexistence enabled, scan window tuning, longer RSSI window |
 | Servo/motor brown-out resets the ESP32 | Separate 5 V rail, 3.3 V aux buck, bulk capacitors, sequential actuators, INA260 monitoring, brown-out logging |
 | DevKit 3.3 V regulator overloaded | Only the ESP32 and µA-level sensors use it; display, haptic and PCA9685 logic run from the Pololu buck |

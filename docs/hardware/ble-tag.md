@@ -47,7 +47,7 @@ Put the device in calibration mode (a menuconfig flag, later `cmd/calibrate` ove
 | Across the room | |
 | Other room | |
 
-Then set `rssi_in` just below the weakest "on the couch" reading and `rssi_out` about 6 dB lower. The IR sensor makes up for the overlap between "on the couch" and "beside it".
+Then set `rssi_in` just below the weakest "on the couch" reading and `rssi_out` about 6 dB lower. The mmWave radar zones make up for the overlap between "on the couch" and "beside it".
 
 ## Battery
 - Budget for at least a year at a 500 ms interval (check the vendor's battery estimate).

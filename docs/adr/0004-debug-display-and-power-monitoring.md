@@ -4,13 +4,13 @@
 - **Date:** 2026-12-03
 
 ## Context
-Tuning happens at the couch, not at the PC. The values to tune are BLE RSSI thresholds, IR presence thresholds, and the detector's dwell and delay timings. Fast-changing values are hard to read on a live screen, and edge cases go by in a second.
+Tuning happens at the couch, not at the PC. The values to tune are BLE RSSI thresholds, radar zones and range windows, and the detector's dwell and delay timings. Fast-changing values are hard to read on a live screen, and edge cases go by in a second.
 
 The hardware also keeps growing (amp, servo, motor, display), and the ESP32 DevKit's onboard 3.3 V regulator and pins must not become the bottleneck.
 
 ## Decision
 1. **A large debug display.** Newhaven **NHD-3.12-25664UCY2**: 3.12", 256×64, SSD1322, over **SPI**. It shows 8 lines × 42 chars, on six pages starting with an overview. The Adafruit 1.5" SSD1327 (PID 4741) is the plug-and-play fallback.
-2. **Freeze/page button** (GPIO 17).
+2. **Freeze/page button** (GPIO 39, external pull-up; moved from 17 by ADR 0006).
    - Short press: freeze the screen while everything keeps running.
    - Long press: next page.
    - **Removed in v0.7.0**, once MQTT `telemetry` carries the same data. The display stays as a status screen with auto-rotating pages.

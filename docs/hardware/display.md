@@ -1,7 +1,7 @@
 # Debug Display and Freeze Button
 
 ## Why
-Tuning the BLE RSSI thresholds, the IR presence thresholds and the detector timings means watching live values **at the couch**, away from the PC's serial monitor. The display shows every live value at once, and the freeze button holds the screen still long enough to read a fast-changing edge case.
+Tuning the BLE RSSI thresholds, the radar zones and range windows, and the detector timings means watching live values **at the couch**, away from the PC's serial monitor. The display shows every live value at once, and the freeze button holds the screen still long enough to read a fast-changing edge case.
 
 ## Display: Newhaven NHD-3.12-25664UCY2
 | Spec | Value |
@@ -24,14 +24,15 @@ Tuning the BLE RSSI thresholds, the IR presence thresholds and the detector timi
 |---|---|---|
 | SCLK | GPIO 18 | |
 | SDIN (MOSI) | GPIO 23 | |
-| CS | GPIO 13 | |
+| CS | GPIO 5 | VSPI native CS; idles high, which this strapping pin needs at boot |
 | D/C | GPIO 14 | Data/command select |
-| RES | GPIO 16 | Reset, active LOW |
+| RES | GPIO 13 | Reset, active LOW |
 | VDD / VSS | 3.3 V aux / GND | |
 
 Start with the SPI clock at 10 MHz. One full 256×64×4-bit frame is 8 KB, about 6.5 ms at 10 MHz.
 
-## Freeze / page button (GPIO 17)
+## Freeze / page button (GPIO 39)
+- GPIO 39 is input-only with **no internal pull-up**: add an external **10 kΩ pull-up to 3.3 V**. The button pulls it to GND.
 - **Short press:** toggles freeze. The screen holds the last snapshot and shows `FROZEN @ hh:mm:ss`. Sensors, detector, logging and MQTT keep running.
 - **Long press (> 1 s):** moves to the next page.
 - **Removed in v0.7.0**, once MQTT carries the same telemetry. After that, pages auto-rotate every ~5 s, and a long press on the arm button moves to the next page.
@@ -41,15 +42,15 @@ Start with the SPI clock at 10 MHz. One full 256×64×4-bit frame is 8 KB, about
 ```
 ARMED  FUSION  WARNING  4.0/10s      23:14:05
 BLE  raw -58  filt -61  in-60 out-66   NEAR
-IR   pres 1 T1234   mot 0 T56   amb 22.1C
-PIR  1 (2s ago)        knob 10s [step 4]
+RAD  T1 x-420 y1830 v0  zone A   hold 2.1s
+C40  pres 1  dist 1.9m  win 1.2-2.6m knob 10s
 DET  rnd 0/3  ev/h 2/6  cooldown --
 NET  WiFi -62dBm  MQTT ok  192.168.1.42
 PWR  5V 5.02V 0.41A  max 1.9A  BO 0
 up 03:12:44   fw v0.2.0          [p1/6]
 ```
 **2. BLE:** raw and filtered RSSI history sparkline, packets/s, last seen, thresholds, tag battery
-**3. IR / PIR:** STHS34PF80 TPRESENCE/TMOTION raw and thresholds, flags, ambient shock; PIR edge times
+**3. Radar:** LD2450 targets 1–3 (X/Y mm, speed, zone hit), a small top-down plot of targets over the zone outlines, frame rate and parse errors; C4001 presence, distance and range window
 **4. Detector:** state, time in state, dwell/delay timers, last 3 transitions with reasons
 **5. Power:** INA260 bus voltage, current, power (now/min/max/avg), brown-out count, last reset reason, free heap
 **6. Network:** Wi-Fi RSSI, IP, MQTT state, publish/fail counts, uptime

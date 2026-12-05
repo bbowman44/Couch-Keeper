@@ -1,6 +1,6 @@
 # ADR 0001: Detection method (BLE collar tag + IR presence)
 
-- **Status:** Accepted
+- **Status:** Accepted. The IR/PIR choice is **superseded by [ADR 0006](0006-mmwave-radar-detection.md)** (mmWave radar); the BLE tag decision still stands
 - **Date:** 2026-12-03
 
 ## Context

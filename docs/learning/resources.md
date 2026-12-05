@@ -47,6 +47,7 @@ These are the primary sources for each milestone. Read the listed sections **bef
 - Framebuffers and bitmap fonts: search "monochrome/greyscale framebuffer bit packing"
 - Brown-out detection and reset reasons: ESP-IDF *API Reference → System → Miscellaneous System APIs* (`esp_reset_reason`)
 - Mutexes and shared data (the telemetry snapshot): FreeRTOS book, chapter on resource management
+- ESP-IDF **GPIO** and interrupts (`gpio_isr_handler_add`, for the freeze button; ISR-safe queue calls): *API Reference → Peripherals → GPIO*; FreeRTOS book, chapter on interrupt management (`...FromISR` APIs)
 
 ## v0.3.0: Haptics and servo
 - DRV2605L datasheet (TI): https://www.ti.com/product/DRV2605L. Initialization procedure, ERM mode, waveform library and effect IDs, auto-calibration
@@ -54,12 +55,15 @@ These are the primary sources for each milestone. Read the listed sections **bef
 - Adafruit PCA9685 learn guide: https://learn.adafruit.com/16-channel-pwm-servo-driver
 - **Servo control:** the 50 Hz period, the 1–2 ms pulse, why to calibrate end stops (search "RC servo PWM pulse width")
 
-## v0.4.0: IR presence and PIR
-- STHS34PF80 datasheet + application note (ST): https://www.st.com/en/mems-and-sensors/sths34pf80.html. Embedded presence/motion algorithm, thresholds, hysteresis, ODR, averaging
-- SparkFun STHS34PF80 hookup guide: https://docs.sparkfun.com/SparkFun_Qwiic_Human_Presence_Sensor-STHS34PF80/
-- SparkFun PIR breakout hookup guide (Panasonic EKM series): https://learn.sparkfun.com/tutorials/sparkfun-pir-breakout-hookup-guide
-- ESP-IDF **GPIO** and interrupts (`gpio_isr_handler_add`, ISR-safe queue calls): *API Reference → Peripherals → GPIO*; FreeRTOS book, chapter on interrupt management (`...FromISR` APIs)
-- How pyroelectric PIR sensors work (motion only): Panasonic EKM series technical documents
+## v0.4.0: mmWave radar
+- **HLK-LD2450 user manual + serial protocol (Hi-Link):** frame header/footer, target record layout, sign-magnitude X/Y, config mode, zone-filter command. One public copy: https://www.elemon.com.ar/images/productos/hojas-de-datos/radar-modulos/hlk-ld2450.pdf (prefer the newest version from Hi-Link if you can get it)
+- ESPHome LD2450 component docs, a second view of what the radar reports and how zones are set: https://esphome.io/components/sensor/ld2450/ (read for understanding; our parser is our own)
+- **DFRobot C4001 (SEN0610) wiki:** https://wiki.dfrobot.com/SKU_SEN0610_Gravity_C4001_mmWave_Presence_Sensor_12m_I2C_UART. Modes, detection range, sensitivity, trigger delay, I²C address
+- DFRobot C4001 Arduino library (read it as documentation of the register/command set): https://github.com/cdjq/DFRobot_C4001
+- ESP-IDF **UART** driver (`uart_driver_install`, ring buffers, the **event queue**, `uart_read_bytes`): *API Reference → Peripherals → UART*
+- **FMCW radar basics:** how a chirp turns into distance and speed (search "FMCW radar basics", e.g. TI's *Introduction to mmWave sensing: FMCW radars* training)
+- **Binary frame parsing:** state-machine parsers, resyncing on a header, endianness, sign-magnitude vs two's complement (search "byte stream framing state machine")
+- **Point-in-polygon:** the ray-casting (even–odd) algorithm (Wikipedia: *Point in polygon*)
 
 ## v0.5.0: BLE collar tag
 - ESP-IDF **NimBLE** (host stack, GAP observer / scanning): *API Reference → Bluetooth → NimBLE-based host APIs*, and the `examples/bluetooth/nimble` folder

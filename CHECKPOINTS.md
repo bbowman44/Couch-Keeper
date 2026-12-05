@@ -15,14 +15,14 @@
 |---|---|
 | Current milestone | **v0.0.1**: toolchain and skeleton |
 | Next action | v0.0.1 reading list, identify the board's USB-serial chip, install the ESP-IDF VS Code extension |
-| Blockers | None (v0.0.1–v0.3.0 parts ordered; hello_world/blink need only the board) |
+| Blockers | None (hello_world/blink need only the board). Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | _not installed yet_ |
 | Last updated | 2026-12-05 |
 
 ---
 
 ## Step 0: Planning docs
-- [x] Decide detection approach: BLE collar tag + STHS34PF80 IR presence + PIR (ADR 0001) (2026-12-03)
+- [x] Decide detection approach: BLE collar tag + STHS34PF80 IR presence + PIR (ADR 0001) (2026-12-03). Sensors later superseded by ADR 0006
 - [x] Decide deterrents: I²S chimes + DRV2605L haptic + PCA9685 servo flag (2026-12-03)
 - [x] Write PLANNING.md, CHECKPOINTS.md, CLAUDE.md, README.md, ADRs, hardware docs, parts list (2026-12-03, `docs/planning`)
 - [x] Remove MSVC placeholder build artifacts; add `.gitignore` / `.gitattributes` (2026-12-03, `docs/planning`)
@@ -31,14 +31,15 @@
 - [x] Add the learning-first AI policy, reading list and journal (ADR 0005) (2026-12-03, `docs/planning`)
 - [x] Turn off inline AI code completion in VS Code for this workspace (LEARNING-POLICY §6) (2026-12-05)
 - [x] User reviews and **merges** the PR into `main` (2026-12-05, PR #1, merge b47fa7c)
-- [ ] Optional: install GitHub CLI (`winget install GitHub.cli`) so future PRs can be opened from the terminal
 - [x] Enable branch protection on `main` (require PR; later, require CI) (2026-12-05)
 - [x] Create GitHub Milestones v0.0.1 … v1.0.0 and a Project board (2026-12-05)
 - [ ] Set the repo About description and topics
+- [x] Switch couch sensing from IR + PIR to mmWave radar: HLK-LD2450 zones + DFRobot C4001 range (ADR 0006) (2026-12-05, `docs/mmwave-radar`)
+- [x] Parts list turned into a checklist; owner ticks purchases there (2026-12-05, `docs/mmwave-radar`)
 
 ## v0.0.1: Toolchain and skeleton
 - [ ] 📚 Read the v0.0.1 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [x] Order parts for v0.0.1–v0.3.0 (2026-12-05)
+- [x] Order parts for v0.0.1–v0.3.0 (2026-12-05); tick what you have in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Identify the USB-serial chip on the DOIT board (CP2102 vs CH340) and install its driver
 - [ ] Install VS Code + ESP-IDF extension; install latest stable ESP-IDF; record the version above
 - [ ] Build, flash and monitor `hello_world` (via the extension **and** via `idf.py`)
@@ -69,10 +70,10 @@
 - [ ] `bus/` I²C master bus 0 (SDA 21, SCL 22) + I²C scan utility
 - [ ] INA260 driver (0x40): bus voltage, current, power; min/max/avg; compare with the multimeter
 - [ ] Brown-out detector on; reset reason + brown-out count stored in NVS
-- [ ] Set the NHD-3.12 OLED to 4-wire SPI (BS0/BS1), solder the header, wire to VSPI (18/23/13/14/16), power from 3.3 V aux
+- [ ] Set the NHD-3.12 OLED to 4-wire SPI (BS0/BS1), solder the header, wire to VSPI (SCLK 18, MOSI 23, CS 5, D/C 14, RST 13), power from 3.3 V aux
 - [ ] SSD1322 driver: init sequence, 4-bit framebuffer, DMA SPI flush; bitmap font
 - [ ] `telemetry/` snapshot + `display_task` (~4 Hz) with the Overview and Power pages
-- [ ] Freeze/page button on GPIO 17: short press = freeze with timestamp banner, long press = next page
+- [ ] Freeze/page button on GPIO 39 (input-only, external 10 kΩ pull-up): short press = freeze with timestamp banner, long press = next page
 - [ ] Dim after 30 s; display-off setting for night
 - [ ] Fill in measured "typical" currents in [power.md](docs/hardware/power.md)
 - [ ] ✍️ Journal entry(s) for v0.2.0 in [journal.md](docs/learning/journal.md)
@@ -85,17 +86,24 @@
 - [ ] PCA9685 (logic on 3.3 V aux, V+ on 5 V with 1000 µF): 50 Hz, angle → pulse width; flag pop-up + twitch + retract
 - [ ] `Deterrent` interface + deterrent manager (warning pulse, sequential deter round, max rounds)
 - [ ] Watch the Power page during a full deter round; record peak current; no brown-outs
-- [ ] ADR 0006: own drivers vs ESP Component Registry
+- [ ] ADR 0007: own drivers vs ESP Component Registry
 - [ ] ✍️ Journal entry(s) for v0.3.0 in [journal.md](docs/learning/journal.md)
 - [ ] Tag `v0.3.0`
 
-## v0.4.0: IR presence
+## v0.4.0: mmWave radar
 - [ ] 📚 Read the v0.4.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] STHS34PF80 at 0x5A on bus 0
-- [ ] STHS34PF80 driver: init, ODR, presence/motion thresholds + hysteresis, read flags
-- [ ] PIR on GPIO 35: ISR → queue (the one GPIO sensor)
-- [ ] `PresenceSource` interface; IR and PIR sources emit `PresenceEvent`s
-- [ ] IR/PIR display page; mount and aim per [couch-layout.md](docs/couch-layout.md); tune thresholds using freeze; mask PIR lens
+- [ ] Order the radars (LD2450, C4001) per [parts-list.md](docs/hardware/parts-list.md)
+- [ ] Optional: view the LD2450 with Hi-Link's PC tool through a USB-to-TTL adapter; understand its X/Y coordinate system
+- [ ] LD2450 on 5 V (+100 µF), UART2 (RX 16 ← radar TX, TX 17 → radar RX), 256000 8N1 with the UART event queue; capture raw bytes
+- [ ] LD2450 frame parser (header, 3 target records, footer, sign-magnitude X/Y, speed; resync on garbage) with host tests on captured frames
+- [ ] LD2450 zone-filter command (config mode → set 3 zones → exit) and read-back
+- [ ] Firmware couch polygons (point-in-polygon, ray casting) + ~3 s zone hold time, with host tests
+- [ ] C4001 on 3.3 V aux, I²C bus 0: scan shows 0x2A; driver for mode, range min/max, sensitivity; read presence + distance
+- [ ] C4001 range window = couch depth; still-presence holds for 5 minutes with someone sitting still
+- [ ] `PresenceSource` interface; `ZoneRadarSource` and `RangeRadarSource` emit `PresenceEvent`s
+- [ ] Radar display page (targets, top-down plot, frame rate, parse errors, C4001 data)
+- [ ] Mount facing the couch per [couch-layout.md](docs/couch-layout.md); fill the calibration table in [mmwave-radar.md](docs/hardware/mmwave-radar.md) (dog, person, fan on)
+- [ ] Update measured LD2450/C4001 currents in [power.md](docs/hardware/power.md)
 - [ ] ✍️ Journal entry(s) for v0.4.0 in [journal.md](docs/learning/journal.md)
 - [ ] Tag `v0.4.0`
 
@@ -110,7 +118,7 @@
 
 ## v0.6.0: Detection logic and UI
 - [ ] 📚 Read the v0.6.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] Aggregator with modes FUSION / BLE_ONLY / IR_ONLY / ANY (host tests)
+- [ ] Aggregator with modes FUSION / BLE_ONLY / RADAR_ONLY / ANY (host tests)
 - [ ] Detector FSM: dwell, warning, stand-up/step-away cancel, deter rounds, cooldown, rate limit (host tests)
 - [ ] Arm button (GPIO 4) + status LEDs (19, 2); armed state in NVS
 - [ ] Warning-delay knob on GPIO 34 (ADC1): detents + hysteresis + tick feedback
@@ -161,3 +169,4 @@
 | 2026-12-03 | Claude Code (Opus 5.5) | Added the debug OLED (SPI) + freeze/page button, the power architecture (3.3 V aux buck, INA260) and the budget; ADR 0004; renumbered milestones v0.2–v0.8; pushed | Same as above |
 | 2026-12-03 | Claude Code (Opus 5.5) | Added the learning-first AI policy (AI as teacher, not author), reading lists per milestone, the journal, AGENTS.md + Copilot instructions, ADR 0005; pushed. AI help: wrote docs only, no project code | Same as above |
 | 2026-12-05 | Claude Code (Opus 5.5) | Owner merged PR #1 and finished Step 0 housekeeping (branch protection, milestones, project board, inline AI off, parts ordered). Checkpoints updated. AI help: docs only | v0.0.1 toolchain |
+| 2026-12-05 | Claude Code (Opus 5.5) | Switched couch sensing to mmWave radar (LD2450 zones over UART + C4001 range over I²C): ADR 0006, new mmwave-radar.md, pin moves (OLED CS 5 / RST 13, freeze GPIO 39), power budget, reading list. Parts list is now a checklist. AI help: docs only | Owner ticks purchased parts; continue v0.0.1 |
