@@ -27,6 +27,7 @@ These are the primary sources for each milestone. Read the listed sections **bef
 - ESP-IDF **Build System** (components, `CMakeLists.txt`, `idf_component_register`): Programming Guide → *API Guides → Build System*
 - **Kconfig / menuconfig** and `sdkconfig.defaults`: *API Guides → Project Configuration*
 - C++ support in ESP-IDF (exceptions/RTTI flags, language standard): *API Guides → C++ Support*
+- **Board pinout** (DOIT DevKit V1, 30-pin): [ESP32-DevKit-V1-Pinout-Diagram.png](../hardware/ESP32-DevKit-V1-Pinout-Diagram.png). Check pins against the ESP32-WROOM-32 datasheet (*Pin Definitions*) and the ESP32 datasheet (*Strapping Pins*). Onboard blue LED = GPIO 2, BOOT = GPIO 0, USB-serial = CP2102 on UART0 (GPIO 1/3)
 - GitHub Actions basics: https://docs.github.com/actions, and the `espressif/esp-idf-ci-action` README on GitHub
 
 ## v0.1.0: I²S audio
