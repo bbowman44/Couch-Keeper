@@ -34,7 +34,7 @@ Each line reads: **status** · **part** · where · ≈ $ · notes.
 - [x] 🟢 **HAVE** · Resistor kit (incl. 330 Ω for the LED, 10 kΩ for the freeze-button pull-up) · — · —
 - [ ] 🛒 **IN CART** · **YIHUA 926 III 60 W soldering station kit** (helping hands, tips, lead-free solder, solder sucker, tweezers) · Amazon · 44 · For the header pins on the breakouts. Lead-free solder needs a hotter tip (~350 °C); a **flux pen** makes it much easier
 - [ ] 🔴 **NEED** (if you don't have it) · 22 AWG solid hookup wire, a few colours · Amazon · 10–15 · For the 5 V and GND power runs; jumpers are fine for signals
-- [ ] 🔴 **NEED** (nice to have) · Rosin flux pen (e.g. Kester or MG Chemicals) · Amazon · 8 · Clean joints with lead-free solder
+- [ ] 🛒 **IN CART** · No-clean flux pen (marker style, likely Kester 951) · Amazon · 8 · Clean joints with lead-free solder
 
 ## Audio: gentle chimes (v0.1.0)
 - [ ] 🛒 **IN CART** · **MAX98357A I2S 3W Class D amp breakout, 2 pcs** (GODIYMODULES) · Amazon · 7 · I²S audio, runs from 5 V. The second one is a spare
