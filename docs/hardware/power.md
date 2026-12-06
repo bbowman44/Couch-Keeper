@@ -24,7 +24,7 @@ Goal: every part gets clean power, and **the ESP32 never becomes the bottleneck*
 | **3.3 V MCU total** | DevKit AMS1117 | ~131 mA | ~401 mA | |
 | OLED 2.08" SH1122 | 3.3 V aux | ~40 mA (mostly-dark text) | ~200 mA (budget) | No seller figure: **measure** |
 | DRV2605L + ERM motor | 3.3 V aux | 0 | ~120 mA | Motor rating |
-| **3.3 V aux total** | AMS1117 module (~1 A rating) | ~40 mA | **~320 mA** (≈ 0.54 W of heat at worst; ~0.07 W typical) | |
+| **3.3 V aux total** | AMS1117 module (800 mA rating) | ~40 mA | **~320 mA** (≈ 0.54 W of heat at worst; ~0.07 W typical) | |
 | HLK-LD2450 radar | 5 V | ~90 mA | ~120 mA | Third-party figures: **measure** |
 | MAX98357A + 4 Ω speaker | 5 V | ~20 mA | ~650 mA at 3 W (volume is capped well below) | Maxim datasheet |
 | **5 V total** (incl. ~320 mA for aux at worst: a linear regulator draws the same current it supplies, ~400 mA for the DevKit, ~120 mA LD2450) | Supply 3 A | **~0.3 A** | **~1.5 A (50 %)** | |

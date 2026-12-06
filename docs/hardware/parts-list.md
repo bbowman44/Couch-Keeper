@@ -34,7 +34,8 @@ Each line reads: **status** · **part** · where · ≈ $ · notes.
 - [x] 🟢 **HAVE** · Resistor kit (incl. 330 Ω for the LED, 10 kΩ for the freeze-button pull-up) · — · —
 - [ ] 🛒 **IN CART** · **YIHUA 926 III 60 W soldering station kit** (helping hands, tips, lead-free solder, solder sucker, tweezers) · Amazon · 44 · For the header pins on the breakouts. Lead-free solder needs a hotter tip (~350 °C); a **flux pen** makes it much easier
 - [ ] 🔴 **NEED** (if you don't have it) · 22 AWG solid hookup wire, a few colours · Amazon · 10–15 · For the 5 V and GND power runs; jumpers are fine for signals
-- [ ] 🛒 **IN CART** · No-clean flux pen (marker style, likely Kester 951) · Amazon · 8 · Clean joints with lead-free solder
+- [ ] 🛒 **IN CART** · **Chip Quik CQ4LF** no-clean liquid flux pen, 10 ml · Amazon · 8 · Clean joints with lead-free solder
+- [ ] 🔴 **NEED** (optional) · Extra lead-free rosin/no-clean core solder, 0.6–0.8 mm (e.g. Chip Quik SMDSWLF.031 or Kester SAC305 no-clean) · Amazon · 10–35 · Only if the solder in the YIHUA kit runs out or flows badly
 
 ## Audio: gentle chimes (v0.1.0)
 - [ ] 🛒 **IN CART** · **MAX98357A I2S 3W Class D amp breakout, 2 pcs** (GODIYMODULES) · Amazon · 7 · I²S audio, runs from 5 V. The second one is a spare
@@ -46,8 +47,8 @@ See [power.md](power.md) and [display.md](display.md). Worst case is about **1.5
 - [ ] 🛒 **IN CART** · **Mean Well GST25A05-P1J** 5 V 4 A desktop supply, 2.1 mm plug · Amazon · 17 · Check that it ships from and is sold by Amazon or an authorized Mean Well distributor. **It has a 3-pin IEC C14 inlet and usually comes without a mains cord**
 - [ ] 🛒 **IN CART** · **StarTech PXT10110** 10 ft NEMA 5-15P to C13 power cord, 18 AWG, UL listed · Amazon · 9 · Mains cord for the Mean Well supply
 - [ ] 🛒 **IN CART** · **Female DC barrel jack to screw terminal adapters, 10 pcs** (Posdou) · Amazon · 5 · Brings the 5 V rail onto the breadboard. Confirm they're **5.5 × 2.1 mm** to match the supply's plug (the "12V" in the listing is just the usual use; they're fine at 5 V)
-- [ ] 🛒 **IN CART** · **AMS1117-3.3 fixed 3.3 V regulator module** · Amazon · 5–8 · Dedicated 3.3 V aux rail for the OLED and haptic driver, so the DevKit's own regulator only powers the ESP32. Fixed output, so it can't drift. It's linear: it runs warm at the ~320 mA worst case (~0.5 W) and cool at the usual ~40 mA. Leave some air around it in the enclosure
-- [ ] 🛒 **IN CART** · **INA219 current/voltage monitor breakout** (0.1 Ω shunt; Adafruit 904 or a well-reviewed clone) · Amazon · 5–10 · I²C power monitor on the 5 V feed. With its 0.1 Ω shunt it reads up to **±3.2 A**, about double our ~1.5 A worst case. On arrival, check the shunt is marked **R100** (0.1 Ω)
+- [ ] 🛒 **IN CART** · **HiLetgo AMS1117-3.3 regulator module, 10 pcs** (800 mA rating) · Amazon · 6.49 · Dedicated 3.3 V aux rail for the OLED and haptic driver, so the DevKit's own regulator only powers the ESP32. Fixed output, so it can't drift. Linear: warm at the ~320 mA worst case (~0.5 W, 40 % of its rating), cool at the usual ~40 mA. Leave some air around it. The other 9 are spares (the remote can use one later)
+- [ ] 🛒 **IN CART** · **DORHEA INA219 current/power monitor module, 2 pcs** · Amazon · 6.99 · I²C power monitor on the 5 V feed. With the usual 0.1 Ω shunt it reads up to **±3.2 A**, about double our ~1.5 A worst case. On arrival, check the shunt is marked **R100** (0.1 Ω). Second one is a spare
 - [ ] 🛒 **IN CART** · **D-FLIFE 2.08" SH1122 256×64 OLED, SPI 7-pin, white** · Amazon · 17 · Debug dashboard (8 lines × 42 chars). Check whether it's set for SPI and whether VCC is 3.3 V only or 3.3–5 V
 - [ ] 🛒 **IN CART** · Freeze/page button: use one of the **16 mm momentary buttons** (see UI) · — · — · Freeze for bring-up; replaced by the ESP-NOW remote in v0.7.0
 
@@ -105,6 +106,7 @@ Dropped by [ADR 0007](../adr/0007-minimal-hardware-set.md) or [ADR 0008](../adr/
 ## Approximate totals
 | Group | ≈ $ |
 |---|---|
-| Amazon cart (everything for v0.0.1–v0.7.0, incl. soldering station, cord, beacon, cells, flux pen, AMS1117) | ≈ 245 |
+| Amazon cart as pasted 2026-12-06 (20 items, before tax) | ≈ 251.67 |
+| … after removing the LM2596 (no longer needed) | **≈ 241.18** |
 | Maybe: hookup wire (if you don't have it) | ≈ 0–15 |
 | Later: radar bracket, power bank, screws/standoffs, broker host | — |

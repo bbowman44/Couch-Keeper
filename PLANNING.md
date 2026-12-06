@@ -262,7 +262,7 @@ Details: [docs/hardware/power.md](docs/hardware/power.md)
 |---|---|---|
 | **5 V main** | Mean Well 5 V **≥ 3 A** supply, measured by an **INA219** | ESP32 DevKit VIN, **LD2450 radar**, MAX98357A, 3.3 V aux regulator |
 | **3.3 V MCU** | The DevKit's own AMS1117 LDO | **The ESP32 only**, plus the INA219 logic (<1 mA) |
-| **3.3 V aux** | **AMS1117-3.3 module** (fixed linear regulator, ~1 A rating) | OLED display, DRV2605L + vibration motor |
+| **3.3 V aux** | **AMS1117-3.3 module** (fixed linear regulator, 800 mA rating) | OLED display, DRV2605L + vibration motor |
 
 **Worst-case current**
 
