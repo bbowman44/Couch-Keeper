@@ -14,9 +14,9 @@
 | Field | Value |
 |---|---|
 | Current milestone | **v0.0.1**: toolchain and skeleton |
-| Next action | v0.0.1 reading list, identify the board's USB-serial chip, install the ESP-IDF VS Code extension |
+| Next action | Write the project skeleton by hand (`CMakeLists.txt`, `main/`, `sdkconfig.defaults`); set the 4 MB flash size in `sdkconfig.defaults` |
 | Blockers | None (hello_world/blink need only the board). Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
-| ESP-IDF version (pinned) | _not installed yet_ |
+| ESP-IDF version (pinned) | **v6.1.1** (installed with the ESP-IDF Installation Manager to `E:\Repos\esp`) |
 | Last updated | 2026-12-06 |
 
 ---
@@ -29,10 +29,10 @@
 ## v0.0.1: Toolchain and skeleton
 - [ ] Read the v0.0.1 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
 - [ ] Order parts (most are in a cart, nothing ordered yet); track them in [parts-list.md](docs/hardware/parts-list.md)
-- [ ] Identify the USB-serial chip on the DOIT board (CP2102 vs CH340) and install its driver
-- [ ] Install VS Code + ESP-IDF extension; install latest stable ESP-IDF; record the version above
-- [ ] Build, flash and monitor `hello_world` (via the extension **and** via `idf.py`)
-- [ ] Flash the `blink` example (GPIO 2)
+- [x] Identify the USB-serial chip on the DOIT board (CP2102 vs CH340) and install its driver: **CP2102**; chip is ESP32-D0WD-V3, silicon rev v3.1, **4 MB flash** (`esptool flash-id`; hello_world's "2MB" is only the config default) (2026-12-06)
+- [x] Install VS Code + ESP-IDF extension; install latest stable ESP-IDF; record the version above: v6.1.1 (2026-12-06)
+- [x] Build, flash and monitor `hello_world` (via the extension **and** via `idf.py`) (2026-12-06)
+- [x] Flash the `blink` example (GPIO 2), GPIO changed through menuconfig (2026-12-06)
 - [ ] Create the project skeleton (`CMakeLists.txt`, `main/app_main.cpp`, `sdkconfig.defaults`), C++23 enabled
 - [ ] Add `.clang-format`, `.editorconfig`
 - [ ] GitHub Actions: firmware build with a pinned `espressif/esp-idf-ci-action`
@@ -169,3 +169,4 @@
 | Date | Session / model | What was done | Next |
 |---|---|---|---|
 | 2026-12-03 – 12-06 | Claude Code (Opus 5.5) | Planning phase: wrote all planning docs, ADRs 0001–0008 and the learning policy; moved detection from IR/PIR to mmWave and then to the minimal hardware set; built the parts checklist from the owner's Amazon cart; cleaned up the docs and README. AI help: docs only, no project code | Owner orders parts; start v0.0.1 |
+| 2026-12-06 | Claude Code (Opus 5.5) | v0.0.1 toolchain: ESP-IDF v6.1.1 installed, CP2102 identified, hello_world and blink run on the board; Kconfig/menuconfig, build flow (CMake → Ninja → esptool) and VS Code flash method explained. AI help: explanations and doc pointers only, no project code | Owner writes the project skeleton |
