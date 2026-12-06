@@ -32,7 +32,7 @@ Every technical answer cites sources (link + section). If you can't cite somethi
 - **What you may write without an opt-in:** planning and learning docs (`PLANNING.md`, `CHECKPOINTS.md`, `docs/**/*.md`).
 
 ## Scope guardrails
-- Detection is the BLE collar tag + HLK-LD2450 zone radar (UART) + DFRobot C4001 presence radar (I²C). Deterrents are the I²S chimes, the DRV2605L haptic motor and the PCA9685 servo flag. Debugging uses the SPI OLED + freeze button, and power is monitored by the INA260. The backend is MQTT on a Raspberry Pi with an Android phone. Re-check `docs/hardware/power.md` whenever hardware is added.
+- The hardware is the **minimal set** in `docs/adr/0007-minimal-hardware-set.md`; don't add parts back without the owner's say-so. Detection is the BLE collar tag + HLK-LD2450 zone radar (UART) with a firmware zone latch. Deterrents are the I²S chimes and the DRV2605L haptic motor. Debugging uses the SPI SH1122 OLED + freeze command, and power is monitored by an INA226. A spare DevKit is an ESP-NOW remote (v0.7.0). The backend is MQTT (host decided at v0.8.0) with an Android phone. Purchases are tracked in `docs/hardware/parts-list.md`. Re-check `docs/hardware/power.md` whenever hardware is added.
 - **Dog welfare rules are mandatory:** no continuous or harsh/ultrasonic sound, capped deter rounds, rate limit, cooldown, nothing active on the collar. See `docs/sound-design.md`.
 
 ## Before ending a session

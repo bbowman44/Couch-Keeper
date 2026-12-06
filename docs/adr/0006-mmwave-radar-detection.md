@@ -1,6 +1,6 @@
 # ADR 0006: mmWave radar for range and zone detection (replaces IR + PIR)
 
-- **Status:** Accepted. Supersedes the IR/PIR part of [ADR 0001](0001-detection-method.md).
+- **Status:** Accepted. Supersedes the IR/PIR part of [ADR 0001](0001-detection-method.md). **Narrowed by [ADR 0007](0007-minimal-hardware-set.md):** the C4001 was dropped; the LD2450 + a firmware zone latch remain
 - **Date:** 2026-12-05
 
 ## Context
