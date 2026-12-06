@@ -80,7 +80,7 @@ Speed isn't the goal. If a step takes longer because the owner is learning, that
 |---|---|
 | AI explained or reviewed, owner wrote the code | Nothing required (an optional `AI-Assisted: explanation/review` trailer is welcome) |
 | AI-generated code was used (explicit opt-in) | Commit trailer `AI-Generated: <scope>`, a note in the PR description, and a note in the CHECKPOINTS item |
-| AI wrote planning or learning docs | Normal commit with the AI co-author trailer |
+| AI wrote planning or learning docs | Normal commit, no AI co-author trailer (the owner doesn't want AI tools listed as contributors) |
 
 The PR template includes a checkbox: *"No AI-generated code, or it is disclosed per docs/LEARNING-POLICY.md."*
 

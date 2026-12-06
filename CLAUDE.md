@@ -27,6 +27,7 @@ Every technical answer cites sources (link + section). If you can't cite somethi
 ## Conventions
 - **Branches:** `feat/…`, `fix/…`, `docs/…`, `ci/…`, `chore/…`. Never commit straight to `main`.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/). Opted-in AI code needs the `AI-Generated: <scope>` trailer.
+- **No AI attribution lines:** don't add `Co-Authored-By:` trailers for an AI, or "Generated with …" footers, to commits or PR descriptions. The owner doesn't want AI tools listed as contributors. (The `AI-Generated:` trailer above is still required when it applies.)
 - **Ask before** committing, pushing, or opening PRs, unless the owner already asked for it.
 - **Never commit secrets** (Wi-Fi, MQTT credentials). They belong in git-ignored `sdkconfig.secrets` / NVS.
 - **What you may write without an opt-in:** planning and learning docs (`PLANNING.md`, `CHECKPOINTS.md`, `docs/**/*.md`).
