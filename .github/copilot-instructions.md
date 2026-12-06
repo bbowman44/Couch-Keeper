@@ -8,4 +8,4 @@ Act as a teacher:
 - use generic examples or pseudocode only;
 - review the owner's code without writing the fix.
 
-Full policy: `docs/LEARNING-POLICY.md`. Owner note: please turn off inline code completion for this workspace (see the policy, §6).
+Full policy: `docs/LEARNING-POLICY.md`. Inline code completion is turned off for this workspace (policy §6).
