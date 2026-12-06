@@ -17,7 +17,7 @@
 | Next action | v0.0.1 reading list, identify the board's USB-serial chip, install the ESP-IDF VS Code extension |
 | Blockers | None (hello_world/blink need only the board). Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | _not installed yet_ |
-| Last updated | 2026-12-05 |
+| Last updated | 2026-12-06 |
 
 ---
 
@@ -33,7 +33,7 @@
 - [x] User reviews and **merges** the PR into `main` (2026-12-05, PR #1, merge b47fa7c)
 - [x] Enable branch protection on `main` (require PR; later, require CI) (2026-12-05)
 - [x] Create GitHub Milestones v0.0.1 … v1.0.0 and a Project board (2026-12-05)
-- [ ] Set the repo About description and topics
+- [x] Set the repo About description and topics (2026-12-06)
 - [x] Switch couch sensing from IR + PIR to mmWave radar: HLK-LD2450 zones + DFRobot C4001 range (ADR 0006) (2026-12-05, `docs/mmwave-radar`)
 - [x] Parts list turned into a checklist; owner ticks purchases there (2026-12-05, `docs/mmwave-radar`)
 - [x] Minimal hardware set: LD2450 only (zone latch), no servo/PCA9685/PIR/C4001, INA226, SH1122 OLED, one I²C bus (ADR 0007) (2026-12-05, `docs/minimal-hardware`)
