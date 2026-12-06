@@ -19,7 +19,7 @@ The hardware also keeps growing (amp, motor, radar, display), and the ESP32 DevK
    - a 5 V main supply (now ≥ 3 A, ADR 0007);
    - a dedicated **3.3 V aux** buck for the display and haptic driver;
    - the DevKit regulator powers only the ESP32 and µA-level sensors.
-5. **Power monitor** on the 5 V feed (I²C bus 0, 0x40): originally the INA260, now an **INA226 module** (ADR 0007). Live current, voltage and brown-out counts appear on the display and in telemetry.
+5. **Power monitor** on the 5 V feed (I²C bus 0, 0x40): originally the INA260, now an **INA219 module** (ADR 0007). Live current, voltage and brown-out counts appear on the display and in telemetry.
 
 ## Consequences
 - Tuning gets much faster. We also learn SPI, framebuffers, and our own display driver.

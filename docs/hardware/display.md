@@ -53,7 +53,7 @@ up 03:12:44   fw v0.2.0          [p1/6]
 **2. BLE:** raw and filtered RSSI history sparkline, packets/s, last seen, thresholds, tag battery
 **3. Radar:** LD2450 targets 1–3 (X/Y mm, speed, zone hit), a small top-down plot of targets over the zone outlines, zone-latch state and why it was last released, frame rate and parse errors
 **4. Detector:** state, time in state, dwell/delay timers, last 3 transitions with reasons
-**5. Power:** INA226 bus voltage, current, power (now/min/max/avg), brown-out count, last reset reason, free heap
+**5. Power:** INA219 bus voltage, current, power (now/min/max/avg), brown-out count, last reset reason, free heap
 **6. Network / remote:** ESP-NOW last command, sequence, missed/rejected count; later Wi-Fi RSSI, IP, MQTT state, publish/fail counts, uptime
 
 ## Firmware design

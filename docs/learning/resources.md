@@ -39,7 +39,7 @@ These are the primary sources for each milestone. Read the listed sections **bef
 ## v0.2.0: Power rails and debug display
 - **Power design basics:** linear regulators vs buck converters and why the AMS1117 heats up (search "LDO power dissipation (Vin − Vout) × I"); decoupling and bulk capacitors
 - AMS1117 datasheet (Advanced Monolithic Systems): dropout voltage, output capacitor for stability, thermal resistance
-- INA226 datasheet (TI): https://www.ti.com/product/INA226. Register map, **calibration register and current LSB**, shunt full scale (81.92 mV), conversion time, averaging
+- INA219 datasheet (TI): https://www.ti.com/product/INA219. Register map, PGA shunt ranges (±40 to ±320 mV), **calibration register and current LSB**, ADC resolution and averaging
 - **I²C fundamentals:** NXP *UM10204 I²C-bus specification and user manual* (addressing, pull-ups, rise time)
 - ESP-IDF **I2C master** driver (bus/device handles, `i2c_master_transmit_receive`): *API Reference → Peripherals → I2C*
 - ESP-IDF **SPI Master** driver (transactions, DMA, queued vs polling): *API Reference → Peripherals → SPI Master Driver*

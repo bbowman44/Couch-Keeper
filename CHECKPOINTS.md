@@ -70,7 +70,7 @@
 - [ ] Build the 5 V main rail (Mean Well → DC jack terminal); measure 5.0 V with no load
 - [ ] Add the AMS1117-3.3 aux regulator + decoupling; measure 3.3 V
 - [ ] `bus/` I²C master bus 0 (SDA 21, SCL 22) + I²C scan utility
-- [ ] INA226 driver (0x40): check the shunt marking, program the calibration register; bus voltage, current, power; min/max/avg; compare with the multimeter
+- [ ] INA219 driver (0x40): confirm the 0.1 Ω shunt, program the calibration register; bus voltage, current, power; min/max/avg; compare with the multimeter
 - [ ] Brown-out detector on; reset reason + brown-out count stored in NVS
 - [ ] Confirm the SH1122 module is in 4-wire SPI mode, wire to VSPI (SCLK 18, MOSI 23, CS 5, D/C 14, RST 13), power from 3.3 V aux
 - [ ] SH1122 driver: init sequence, 4-bit framebuffer, DMA SPI flush; bitmap font
@@ -84,7 +84,7 @@
 
 ## v0.3.0: Haptics
 - [ ] 📚 Read the v0.3.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] DRV2605L on I²C bus 0; scan shows 0x40 (INA226) and 0x5A (DRV2605L)
+- [ ] DRV2605L on I²C bus 0; scan shows 0x40 (INA219) and 0x5A (DRV2605L)
 - [ ] DRV2605L on 3.3 V aux. Driver (register-level): init, ERM mode, play effect
 - [ ] `Deterrent` interface + deterrent manager (warning pulse, sequential deter round, max rounds)
 - [ ] Watch the Power page during a full deter round; record peak current; no brown-outs
@@ -187,3 +187,4 @@
 | 2026-12-05 | Claude Code (Opus 5.5) | Owner merged PR #1 and finished Step 0 housekeeping (branch protection, milestones, project board, inline AI off, parts ordered). Checkpoints updated. AI help: docs only | v0.0.1 toolchain |
 | 2026-12-05 | Claude Code (Opus 5.5) | Switched couch sensing to mmWave radar (LD2450 zones over UART + C4001 range over I²C): ADR 0006, new mmwave-radar.md, pin moves (OLED CS 5 / RST 13, freeze GPIO 39), power budget, reading list. Parts list is now a checklist. AI help: docs only | Owner ticks purchased parts; continue v0.0.1 |
 | 2026-12-05 | Claude Code (Opus 5.5) | Reviewed the owner's cart: minimal hardware set (ADR 0007: LD2450 only with zone latch, no servo/PIR/C4001, INA226, SH1122, one I²C bus) and an ESP-NOW remote milestone (ADR 0008, v0.7.0). Parts list rewritten with have / in cart status. AI help: docs only | Owner orders parts; continue v0.0.1 |
+| 2026-12-05 | Claude Code (Opus 5.5) | Owner finalized the Amazon cart: AMS1117-3.3 aux regulator, INA219 power monitor (replacing the INA226), soldering station, cord, beacon. Parts list tags updated. AI help: docs only | Owner orders parts; continue v0.0.1 |

@@ -9,7 +9,7 @@ This is a learning and portfolio project for an embedded/IoT career. Industry ha
 ## Decision
 - **Sensors:** HLK-LD2450 radar on **UART** and the BLE tag through the on-chip radio ([ADR 0006](0006-mmwave-radar-detection.md), [ADR 0007](0007-minimal-hardware-set.md)). No GPIO sensor remains. GPIO interrupts are still learned through the buttons.
 - **Actuators:** MAX98357A on **I²S**; DRV2605L on **I²C**.
-- **One I²C bus** (SDA 21, SCL 22) for the INA226 (0x40) and DRV2605L (0x5A). With so few devices and no address clash, a second bus isn't worth it; GPIO 32/33 stay free for one if needed ([ADR 0007](0007-minimal-hardware-set.md)).
+- **One I²C bus** (SDA 21, SCL 22) for the INA219 (0x40) and DRV2605L (0x5A). With so few devices and no address clash, a second bus isn't worth it; GPIO 32/33 stay free for one if needed ([ADR 0007](0007-minimal-hardware-set.md)).
 - We write our **own register-level drivers** to learn the protocols. Library use, where we choose it, is recorded in a later ADR.
 - UI inputs (button, ADC knob) and the LED aren't counted as sensors.
 

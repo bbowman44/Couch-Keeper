@@ -47,7 +47,7 @@ See [power.md](power.md) and [display.md](display.md). Worst case is about **1.5
 - [ ] 🛒 **IN CART** · **StarTech PXT10110** 10 ft NEMA 5-15P to C13 power cord, 18 AWG, UL listed · Amazon · 9 · Mains cord for the Mean Well supply
 - [ ] 🛒 **IN CART** · **Female DC barrel jack to screw terminal adapters, 10 pcs** (Posdou) · Amazon · 5 · Brings the 5 V rail onto the breadboard. Confirm they're **5.5 × 2.1 mm** to match the supply's plug (the "12V" in the listing is just the usual use; they're fine at 5 V)
 - [ ] 🛒 **IN CART** · **AMS1117-3.3 fixed 3.3 V regulator module** · Amazon · 5–8 · Dedicated 3.3 V aux rail for the OLED and haptic driver, so the DevKit's own regulator only powers the ESP32. Fixed output, so it can't drift. It's linear: it runs warm at the ~320 mA worst case (~0.5 W) and cool at the usual ~40 mA. Leave some air around it in the enclosure
-- [ ] 🛒 **IN CART** · **INA226 voltage/current monitor, 0–36 V 20 A** (GODIYMODULES, 26×22 mm) · Amazon · 13 · I²C power monitor on the 5 V feed. **When it arrives, read the shunt resistor's marking:** R002 or R010 is good; R100 (0.1 Ω) can only measure ~0.8 A, so return it. A 20 A rating implies a milliohm shunt, so it should be fine
+- [ ] 🛒 **IN CART** · **INA219 current/voltage monitor breakout** (0.1 Ω shunt; Adafruit 904 or a well-reviewed clone) · Amazon · 5–10 · I²C power monitor on the 5 V feed. With its 0.1 Ω shunt it reads up to **±3.2 A**, about double our ~1.5 A worst case. On arrival, check the shunt is marked **R100** (0.1 Ω)
 - [ ] 🛒 **IN CART** · **D-FLIFE 2.08" SH1122 256×64 OLED, SPI 7-pin, white** · Amazon · 17 · Debug dashboard (8 lines × 42 chars). Check whether it's set for SPI and whether VCC is 3.3 V only or 3.3–5 V
 - [ ] 🛒 **IN CART** · Freeze/page button: use one of the **16 mm momentary buttons** (see UI) · — · — · Freeze for bring-up; replaced by the ESP-NOW remote in v0.7.0
 
@@ -99,7 +99,7 @@ Dropped by [ADR 0007](../adr/0007-minimal-hardware-set.md) or [ADR 0008](../adr/
 - PCA9685 PWM driver, MG90D servo, flag material: the chime + vibration is enough
 - QIACHIP 12 V 433 MHz relay remote: replaced by the ESP-NOW remote
 - HiLetgo LM2596 adjustable buck: replaced by the fixed AMS1117-3.3 module (an adjustable output can be bumped above 3.3 V)
-- Adafruit INA260 → INA226 module; Newhaven NHD-3.12 → SH1122 module
+- Adafruit INA260 → INA219 breakout (an INA226 module was considered, then swapped); Newhaven NHD-3.12 → SH1122 module
 - STEMMA QT cables, 20-pin header, USB-to-TTL adapter (the LD2450's Bluetooth + Hi-Link's phone app cover zone viewing), spare ESP32-DevKitC
 
 ## Approximate totals

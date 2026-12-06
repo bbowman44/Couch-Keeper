@@ -103,7 +103,7 @@ All of these are tuned in a **calibration mode** with live X/Y and RSSI on the d
        Deterrent manager ──► Audio (I²S · MAX98357A) · Haptic (I²C · DRV2605L)
        Net task: Wi-Fi + MQTT (events/state out, commands in) · SNTP time
        Telemetry snapshot (all live values) ──► Display task (SPI · 2.08" 256×64 SH1122 OLED) ◄── freeze command
-       Power monitor (I²C · INA226 on the 5 V rail) ──► telemetry snapshot
+       Power monitor (I²C · INA219 on the 5 V rail) ──► telemetry snapshot
 ```
 
 - Arm/disarm, freeze and page changes are **commands** with a source (button, remote, MQTT), all going through one command queue, so adding the remote or the phone doesn't change the detector.
@@ -260,8 +260,8 @@ Details: [docs/hardware/power.md](docs/hardware/power.md)
 
 | Rail | Source | Feeds |
 |---|---|---|
-| **5 V main** | Mean Well 5 V **≥ 3 A** supply, measured by an **INA226** | ESP32 DevKit VIN, **LD2450 radar**, MAX98357A, 3.3 V aux regulator |
-| **3.3 V MCU** | The DevKit's own AMS1117 LDO | **The ESP32 only**, plus the INA226 logic (<1 mA) |
+| **5 V main** | Mean Well 5 V **≥ 3 A** supply, measured by an **INA219** | ESP32 DevKit VIN, **LD2450 radar**, MAX98357A, 3.3 V aux regulator |
+| **3.3 V MCU** | The DevKit's own AMS1117 LDO | **The ESP32 only**, plus the INA219 logic (<1 mA) |
 | **3.3 V aux** | **AMS1117-3.3 module** (fixed linear regulator, ~1 A rating) | OLED display, DRV2605L + vibration motor |
 
 **Worst-case current**
@@ -269,7 +269,7 @@ Details: [docs/hardware/power.md](docs/hardware/power.md)
 | Load | Rail | Typical | Worst case |
 |---|---|---|---|
 | ESP32 (Wi-Fi + BLE active, TX peaks) | 3.3 V MCU | ~130 mA | ~400 mA peaks |
-| INA226 | 3.3 V MCU | <1 mA | <1 mA |
+| INA219 | 3.3 V MCU | <1 mA | <1 mA |
 | LD2450 mmWave radar (third-party figures 90–120 mA; measure it) | 5 V | ~90 mA | ~120 mA |
 | OLED 2.08" SH1122 (no figure from the seller; budgeted, **measure it**) | 3.3 V aux | ~40 mA (text is mostly dark pixels) | ~200 mA (budget) |
 | DRV2605L + ERM motor | 3.3 V aux | 0 (idle) | ~120 mA |
@@ -282,7 +282,7 @@ Details: [docs/hardware/power.md](docs/hardware/power.md)
 2. **GPIO pins never power anything.** They carry signals only (ESP32 limit about 20 mA per pin; the LED uses ~5 mA through 330 Ω).
 3. Deter rounds are **sequential** (chime → rattle), so the amp and motor peaks never stack. The firmware enforces this.
 4. 100 µF near the amp and the radar, 10 µF + 0.1 µF at the aux regulator, and short, thick 5 V wiring with all grounds tied at one point.
-5. Brown-out detector on. The reset reason, brown-out count, and INA226 voltage/current (min, max, average) show on the display's **Power** page and are published over MQTT.
+5. Brown-out detector on. The reset reason, brown-out count, and INA219 voltage/current (min, max, average) show on the display's **Power** page and are published over MQTT.
 6. **Re-check the budget at every milestone** that adds hardware. It's a line item in the PR template.
 
 ---
@@ -320,7 +320,7 @@ Details: [docs/hardware/power.md](docs/hardware/power.md)
 
 | Function | Pins | Notes |
 |---|---|---|
-| **I²C bus 0:** INA226 power monitor (0x40), DRV2605L haptic (0x5A) | SDA **21**, SCL **22** | 400 kHz. One bus is enough now; the C4001 fallback (0x2A) would join it |
+| **I²C bus 0:** INA219 power monitor (0x40), DRV2605L haptic (0x5A) | SDA **21**, SCL **22** | 400 kHz. One bus is enough now; the C4001 fallback (0x2A) would join it |
 | **I²S** to the MAX98357A | BCLK **26**, LRC/WS **25**, DIN **27** | I2S0 |
 | **SPI (VSPI)** to the OLED display | SCLK **18**, MOSI **23**, CS **5**, D/C **14**, RST **13** | Write-only, so MISO is unused; 10 MHz to start. GPIO 5 is VSPI's native CS and idles high, which is what this strapping pin needs at boot |
 | **UART2** to the LD2450 radar | RX **16** (← radar TX), TX **17** (→ radar RX) | 256000 baud 8N1; the DevKit labels these RX2/TX2 |
@@ -354,7 +354,7 @@ Couch-Keeper/
     ui/           buttons, LEDs, knob
     telemetry/    shared snapshot of all live values (mutex-protected)
     display/      SH1122 SPI driver, font, dashboard pages, freeze logic
-    power/        INA226 driver, brown-out/reset-reason tracking
+    power/        INA219 driver, brown-out/reset-reason tracking
     storage/      NVS settings
     espnow_link/  ESP-NOW receiver: pairing, decryption, sequence check → command queue
     net/          Wi-Fi, MQTT, SNTP, schedule
@@ -370,7 +370,7 @@ Couch-Keeper/
   - `detector_task`, `deterrent_task`, `audio_task` (feeds I²S DMA), `ui_task`, `display_task` (~4 Hz), `power_task` (~10 Hz);
   - `net_task` (the MQTT client runs its own task).
   - The task watchdog stays on.
-- **Drivers:** we write our own small register-level drivers for the LD2450 (UART protocol), DRV2605L, INA226 and SH1122 to learn UART, I²C and SPI properly. Check the ESP Component Registry first and record in an ADR whether we used a component or wrote our own.
+- **Drivers:** we write our own small register-level drivers for the LD2450 (UART protocol), DRV2605L, INA219 and SH1122 to learn UART, I²C and SPI properly. Check the ESP Component Registry first and record in an ADR whether we used a component or wrote our own.
 - **Flash:** the 4 MB part needs a custom partition table once Wi-Fi + NimBLE + MQTT/TLS + OTA + audio are all in, because the default 1 MB OTA slots are too small.
 
 ---
@@ -402,7 +402,7 @@ Every milestone starts with its reading list in [docs/learning/resources.md](doc
 | **Step 0** | Planning docs committed on `docs/planning`, pushed, PR merged | Git / PR workflow |
 | **v0.0.1** | ESP-IDF installed, `blink` flashed, project skeleton, CI build, formatting | Toolchain, flashing, CI |
 | **v0.1.0** | I²S audio: melody synth + full chime catalogue, triggered by the BOOT button | I²S, DMA, first FreeRTOS task |
-| **v0.2.0** | **Power rails + debug display:** 5 V main + 3.3 V aux regulator, INA226 power monitor, SPI OLED dashboard, freeze/page button + serial commands, telemetry snapshot | Power design, SPI, I²C, display drivers |
+| **v0.2.0** | **Power rails + debug display:** 5 V main + 3.3 V aux regulator, INA219 power monitor, SPI OLED dashboard, freeze/page button + serial commands, telemetry snapshot | Power design, SPI, I²C, display drivers |
 | **v0.3.0** | DRV2605L haptic + deterrent manager (power checked on the display) | I²C drivers, actuators |
 | **v0.4.0** | mmWave radar: LD2450 UART frame parser + couch zones (radar-side filter + own polygon check); calibration with live X/Y on the display | UART protocols, binary parsing, geometry, sensor tuning |
 | **v0.5.0** | BLE tag: NimBLE scan, RSSI filter, calibration mode (RSSI live on the display) | BLE, signal processing |
@@ -422,7 +422,7 @@ The checklist (have / in cart / ordered) is **[docs/hardware/parts-list.md](docs
 |---|---|
 | v0.0.1 | ESP32 DOIT DevKit ×3 (have) · breadboard, jumpers, multimeter, capacitor and resistor kits (have) · soldering iron (if needed) |
 | v0.1.0 | Adafruit MAX98357A I²S amp · Adafruit 3 W 4 Ω enclosed speaker |
-| v0.2.0 | Mean Well 5 V ≥ 3 A supply + DC jack terminal · AMS1117-3.3 module · INA226 module (R010/R002 shunt) · 2.08" SH1122 256×64 SPI OLED · tactile button |
+| v0.2.0 | Mean Well 5 V ≥ 3 A supply + DC jack terminal · AMS1117-3.3 module · INA219 breakout (0.1 Ω shunt, ±3.2 A) · 2.08" SH1122 256×64 SPI OLED · tactile button |
 | v0.3.0 | Adafruit DRV2605L · vibration motors |
 | v0.4.0 | Hi-Link HLK-LD2450 mmWave radar · wall mount / bracket |
 | v0.5.0 | IP67 BLE beacon tag (+ spare coin cell; collar holder have) |
@@ -443,7 +443,7 @@ The checklist (have / in cart / ordered) is **[docs/hardware/parts-list.md](docs
 | Ceiling fan, curtains or plants show up as radar targets | Mount so they're out of the beam; exclusion zones; ignore targets with no BLE tag nearby |
 | LD2450 drops a dog lying still | Zone latch (released only on a seen exit or the tag leaving) + hold time; test it in calibration; C4001 as the fallback |
 | Wi-Fi/BLE radio coexistence drops scan packets | Coexistence enabled, scan window tuning, longer RSSI window |
-| Amp/motor peaks brown out the ESP32 | Separate 5 V rail, 3.3 V aux regulator, bulk capacitors, sequential actuators, INA226 monitoring, brown-out logging |
+| Amp/motor peaks brown out the ESP32 | Separate 5 V rail, 3.3 V aux regulator, bulk capacitors, sequential actuators, INA219 monitoring, brown-out logging |
 | DevKit 3.3 V regulator overloaded | Only the ESP32 and µA-level sensors use it; display and haptic run from the aux regulator |
 | OLED burn-in or light at night | Dims after 30 s, turns off when armed at night; mostly-dark text layout |
 | Dog habituates to the deterrent | Vary chimes, keep rounds short, pair with training; review event history |

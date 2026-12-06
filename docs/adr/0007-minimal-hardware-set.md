@@ -12,9 +12,9 @@ Before ordering, the owner reviewed the parts list for redundancy and cost. The 
 | Couch sensing | LD2450 + C4001 | **LD2450 only** | The LD2450 gives position and zones. A **zone latch** (occupied until an exit is seen or the tag leaves) plus the BLE tag covers a dog lying still. The C4001 is the fallback if calibration shows otherwise |
 | PIR | Considered as a cheap extra | **Dropped** | The radar already sees motion, with position |
 | Movement deterrent | PCA9685 + MG90D servo flag | **Dropped** | Chime + vibration is enough; fewer moving parts and a smaller power budget |
-| Power monitor | Adafruit INA260 | **INA226 module** (R010 or R002 shunt) | Cheaper, available quickly. Needs its calibration register programmed (extra I²C learning). An R100 shunt is rejected: ~0.8 A full scale is too low |
+| Power monitor | Adafruit INA260 | **INA219 breakout** (0.1 Ω shunt, ±3.2 A) | Cheap, common, available quickly; enough range for ~1.5 A worst case. Needs its calibration register programmed (extra I²C learning). An INA219 module was considered first and swapped for the INA219, whose standard shunt fits without checking markings |
 | Debug display | Newhaven NHD-3.12 (SSD1322) | **2.08" 256×64 SH1122 SPI module** | Same resolution and grey levels, quicker to get, cheaper. Smaller text |
-| I²C buses | Two (sensors / actuators) | **One** (INA226 0x40, DRV2605L 0x5A) | No address clash any more and few devices; GPIO 32/33 freed |
+| I²C buses | Two (sensors / actuators) | **One** (INA219 0x40, DRV2605L 0x5A) | No address clash any more and few devices; GPIO 32/33 freed |
 | Main supply | 5 V 4 A | **5 V ≥ 3 A** (the 4 A Mean Well is kept) | Worst case drops from ~2.6 A to ~1.5 A |
 | 3.3 V aux regulator | Pololu D24V10F3 buck | **AMS1117-3.3 module** (fixed, linear) | Available on Amazon with the rest of the order; fixed output can't drift. Only ~320 mA worst case, so ~0.5 W of heat is acceptable. An adjustable LM2596 was rejected |
 | Freeze button | Dedicated button until MQTT | **Freeze command** from a button, the serial console, then the ESP-NOW remote ([ADR 0008](0008-esp-now-remote.md)) | Test from across the room without walking into the radar's view |
@@ -25,5 +25,5 @@ Before ordering, the owner reviewed the parts list for redundancy and cost. The 
 - **Minus:**
   - The still-dog case now rests on firmware (the zone latch), so it must be tested carefully in calibration.
   - The SH1122 needs its own driver, written from the SH1122 datasheet.
-  - The INA226 module's quality depends on the seller; check the shunt marking and calibrate against the multimeter.
+  - A clone INA219 board's accuracy depends on the seller; calibrate it against the multimeter.
 - The C4001 (I²C 0x2A) and a second I²C bus on GPIO 32/33 remain open as upgrades without a redesign.
