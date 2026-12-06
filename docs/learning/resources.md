@@ -38,32 +38,29 @@ These are the primary sources for each milestone. Read the listed sections **bef
 
 ## v0.2.0: Power rails and debug display
 - **Power design basics:** linear regulators vs buck converters and why the AMS1117 heats up (search "LDO power dissipation (Vin − Vout) × I"); decoupling and bulk capacitors
-- Pololu D24V10F3 product page and specs: https://www.pololu.com/product/2830
-- INA260 datasheet (TI): https://www.ti.com/product/INA260. Register map, conversion time, averaging
+- AMS1117 datasheet (Advanced Monolithic Systems): dropout voltage, output capacitor for stability, thermal resistance
+- INA219 datasheet (TI): https://www.ti.com/product/INA219. Register map, PGA shunt ranges (±40 to ±320 mV), **calibration register and current LSB**, ADC resolution and averaging
 - **I²C fundamentals:** NXP *UM10204 I²C-bus specification and user manual* (addressing, pull-ups, rise time)
 - ESP-IDF **I2C master** driver (bus/device handles, `i2c_master_transmit_receive`): *API Reference → Peripherals → I2C*
 - ESP-IDF **SPI Master** driver (transactions, DMA, queued vs polling): *API Reference → Peripherals → SPI Master Driver*
-- Newhaven NHD-3.12-25664UCY2 datasheet (interface selection BS0/BS1, init sequence) + **SSD1322** controller datasheet (command table, GDDRAM, grey scale)
+- **SH1122** controller datasheet (Sino Wealth): command table, display RAM layout, grey-scale levels, SPI timing. Plus the module seller's pinout/interface-select notes
 - Framebuffers and bitmap fonts: search "monochrome/greyscale framebuffer bit packing"
 - Brown-out detection and reset reasons: ESP-IDF *API Reference → System → Miscellaneous System APIs* (`esp_reset_reason`)
 - Mutexes and shared data (the telemetry snapshot): FreeRTOS book, chapter on resource management
 - ESP-IDF **GPIO** and interrupts (`gpio_isr_handler_add`, for the freeze button; ISR-safe queue calls): *API Reference → Peripherals → GPIO*; FreeRTOS book, chapter on interrupt management (`...FromISR` APIs)
 
-## v0.3.0: Haptics and servo
+## v0.3.0: Haptics
 - DRV2605L datasheet (TI): https://www.ti.com/product/DRV2605L. Initialization procedure, ERM mode, waveform library and effect IDs, auto-calibration
-- PCA9685 datasheet (NXP). PRE_SCALE register formula, LEDn_ON/OFF registers, auto-increment
-- Adafruit PCA9685 learn guide: https://learn.adafruit.com/16-channel-pwm-servo-driver
-- **Servo control:** the 50 Hz period, the 1–2 ms pulse, why to calibrate end stops (search "RC servo PWM pulse width")
 
 ## v0.4.0: mmWave radar
 - **HLK-LD2450 user manual + serial protocol (Hi-Link):** frame header/footer, target record layout, sign-magnitude X/Y, config mode, zone-filter command. One public copy: https://www.elemon.com.ar/images/productos/hojas-de-datos/radar-modulos/hlk-ld2450.pdf (prefer the newest version from Hi-Link if you can get it)
 - ESPHome LD2450 component docs, a second view of what the radar reports and how zones are set: https://esphome.io/components/sensor/ld2450/ (read for understanding; our parser is our own)
-- **DFRobot C4001 (SEN0610) wiki:** https://wiki.dfrobot.com/SKU_SEN0610_Gravity_C4001_mmWave_Presence_Sensor_12m_I2C_UART. Modes, detection range, sensitivity, trigger delay, I²C address
-- DFRobot C4001 Arduino library (read it as documentation of the register/command set): https://github.com/cdjq/DFRobot_C4001
 - ESP-IDF **UART** driver (`uart_driver_install`, ring buffers, the **event queue**, `uart_read_bytes`): *API Reference → Peripherals → UART*
 - **FMCW radar basics:** how a chirp turns into distance and speed (search "FMCW radar basics", e.g. TI's *Introduction to mmWave sensing: FMCW radars* training)
 - **Binary frame parsing:** state-machine parsers, resyncing on a header, endianness, sign-magnitude vs two's complement (search "byte stream framing state machine")
 - **Point-in-polygon:** the ray-casting (even–odd) algorithm (Wikipedia: *Point in polygon*)
+- **Zone latch:** a small state machine per zone (empty → occupied → released on exit / tag away / timeout); "line segment crossing" for detecting an exit across a zone edge
+- Fallback only: DFRobot C4001 (SEN0610) wiki: https://wiki.dfrobot.com/SKU_SEN0610_Gravity_C4001_mmWave_Presence_Sensor_12m_I2C_UART
 
 ## v0.5.0: BLE collar tag
 - ESP-IDF **NimBLE** (host stack, GAP observer / scanning): *API Reference → Bluetooth → NimBLE-based host APIs*, and the `examples/bluetooth/nimble` folder
@@ -79,7 +76,14 @@ These are the primary sources for each milestone. Read the listed sections **bef
 - **Button debouncing:** Jack Ganssle, *A Guide to Debouncing* (ganssle.com)
 - **Host unit testing** in ESP-IDF (running code on Linux / host tests): *API Guides → Unit Testing* and *Running Applications on Host*
 
-## v0.7.0: Broker and MQTT
+## v0.7.0: ESP-NOW remote
+- ESP-IDF **ESP-NOW**: *API Reference → Networking → ESP-NOW* (peers, PMK/LMK encryption, send/receive callbacks, payload size limit) and the `examples/wifi/espnow` example (read for understanding)
+- Wi-Fi channels and why ESP-NOW peers must share one: *API Guides → Wi-Fi Driver* (channel and ESP-NOW sections)
+- **Message design:** versioned structs, sequence numbers, duplicate rejection, endianness and packing (search "designing binary message formats embedded")
+- ESP-IDF **console** component (for the serial `freeze`/`page` commands): *API Reference → System → Console*
+- Building more than one app in a repo: *API Guides → Build System*
+
+## v0.8.0: Broker and MQTT
 - **MQTT concepts:** HiveMQ *MQTT Essentials* series: https://www.hivemq.com/mqtt/mqtt-essentials/ (QoS, retained messages, last will)
 - MQTT specification (OASIS): https://mqtt.org/mqtt-specification/
 - ESP-IDF **ESP-MQTT** client: *API Reference → Application Protocols → ESP-MQTT*
@@ -88,7 +92,7 @@ These are the primary sources for each milestone. Read the listed sections **bef
 - Docker Compose: https://docs.docker.com/compose/
 - Tailscale docs: https://tailscale.com/kb
 
-## v0.8.0: Phone and polish
+## v0.9.0: Phone and polish
 - ESP-IDF **SNTP / system time**: *API Reference → System → System Time*
 - Android MQTT dashboard app docs (IoT MQTT Panel, or whichever app is chosen)
 

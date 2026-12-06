@@ -47,7 +47,7 @@ If the owner asks for code without an explicit opt-in (e.g. "just write the driv
 
 Every technical explanation should include **where to read more**, in order of preference:
 1. **Official documentation:** the [ESP-IDF Programming Guide](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/), ESP32 datasheet / Technical Reference Manual, FreeRTOS docs.
-2. **Component datasheets and application notes:** ST, TI, NXP, Analog Devices, Newhaven, Panasonic, the tag vendor.
+2. **Component datasheets and application notes:** Espressif, TI, Analog Devices (Maxim), Hi-Link, Sino Wealth (SH1122), the tag vendor.
 3. **Specifications and standards:** MQTT spec, Bluetooth / iBeacon, I²C (NXP UM10204).
 4. **Well-regarded books and articles** for algorithms and practice (see [learning/resources.md](learning/resources.md)).
 
