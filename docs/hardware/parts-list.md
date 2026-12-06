@@ -30,7 +30,7 @@ Each line reads: **status** · **part** · where · ≈ $ · notes.
 - [x] 🟢 **HAVE** · Breadboard · — · — · Assumed (the BB830 was marked redundant). Tell me if you don't have one
 - [x] 🟢 **HAVE** · Jumper wire kit (M-M / M-F) · — · —
 - [x] 🟢 **HAVE** · Multimeter (AstroAI AM33D) · — · — · Fine for 5 V work
-- [x] 🟢 **HAVE** · Electrolytic capacitor kit (incl. 100 µF) + 0.1 µF ceramics · — · — · Decoupling for the amp, the aux buck and the LD2450
+- [x] 🟢 **HAVE** · Electrolytic capacitor kit (incl. 100 µF) + 0.1 µF ceramics · — · — · Decoupling for the amp, the 3.3 V aux regulator and the LD2450
 - [x] 🟢 **HAVE** · Resistor kit (incl. 330 Ω for the LED, 10 kΩ for the freeze-button pull-up) · — · —
 - [ ] 🛒 **IN CART** · **YIHUA 926 III 60 W soldering station kit** (helping hands, tips, lead-free solder, solder sucker, tweezers) · Amazon · 44 · For the header pins on the breakouts. Lead-free solder needs a hotter tip (~350 °C); a **flux pen** makes it much easier
 - [ ] 🔴 **NEED** (if you don't have it) · 22 AWG solid hookup wire, a few colours · Amazon · 10–15 · For the 5 V and GND power runs; jumpers are fine for signals
@@ -46,8 +46,7 @@ See [power.md](power.md) and [display.md](display.md). Worst case is about **1.5
 - [ ] 🛒 **IN CART** · **Mean Well GST25A05-P1J** 5 V 4 A desktop supply, 2.1 mm plug · Amazon · 17 · Check that it ships from and is sold by Amazon or an authorized Mean Well distributor. **It has a 3-pin IEC C14 inlet and usually comes without a mains cord**
 - [ ] 🛒 **IN CART** · **StarTech PXT10110** 10 ft NEMA 5-15P to C13 power cord, 18 AWG, UL listed · Amazon · 9 · Mains cord for the Mean Well supply
 - [ ] 🛒 **IN CART** · **Female DC barrel jack to screw terminal adapters, 10 pcs** (Posdou) · Amazon · 5 · Brings the 5 V rail onto the breadboard. Confirm they're **5.5 × 2.1 mm** to match the supply's plug (the "12V" in the listing is just the usual use; they're fine at 5 V)
-- [ ] 🔴 **NEED** · **3.3 V 1 A fixed step-down regulator**: **Pololu D24V10F3** ([Pololu 2830](https://www.pololu.com/product/2830)), or a drop-in **Traco TSR 1-2433** / **RECOM R-78E3.3-1.0** · Pololu or DigiKey · 6–13 · Dedicated 3.3 V aux rail for the OLED and haptic driver, so the DevKit regulator only powers the ESP32. **Fixed** 3.3 V output, so it can't drift
-- [ ] 🛒 **IN CART** (fallback, not recommended) · HiLetgo LM2596 adjustable buck, 2 pcs · Amazon · 10 · Works, but: a trimmer that can be bumped to over 3.3 V (the OLED and DRV2605L can't take 5 V), a noisy and marginal design at 5 V in → 3.3 V out, frequent clone chips, and (on display versions) a glowing voltmeter at night. If used: set **3.30 V with the multimeter before connecting anything**, then lock the trimmer with a dab of glue
+- [ ] 🛒 **IN CART** · **AMS1117-3.3 fixed 3.3 V regulator module** · Amazon · 5–8 · Dedicated 3.3 V aux rail for the OLED and haptic driver, so the DevKit's own regulator only powers the ESP32. Fixed output, so it can't drift. It's linear: it runs warm at the ~320 mA worst case (~0.5 W) and cool at the usual ~40 mA. Leave some air around it in the enclosure
 - [ ] 🛒 **IN CART** · **INA226 voltage/current monitor, 0–36 V 20 A** (GODIYMODULES, 26×22 mm) · Amazon · 13 · I²C power monitor on the 5 V feed. **When it arrives, read the shunt resistor's marking:** R002 or R010 is good; R100 (0.1 Ω) can only measure ~0.8 A, so return it. A 20 A rating implies a milliohm shunt, so it should be fine
 - [ ] 🛒 **IN CART** · **D-FLIFE 2.08" SH1122 256×64 OLED, SPI 7-pin, white** · Amazon · 17 · Debug dashboard (8 lines × 42 chars). Check whether it's set for SPI and whether VCC is 3.3 V only or 3.3–5 V
 - [ ] 🛒 **IN CART** · Freeze/page button: use one of the **16 mm momentary buttons** (see UI) · — · — · Freeze for bring-up; replaced by the ESP-NOW remote in v0.7.0
@@ -99,12 +98,13 @@ Dropped by [ADR 0007](../adr/0007-minimal-hardware-set.md) or [ADR 0008](../adr/
 - PIR sensors (AM312 / Panasonic EKMC): the radar already sees motion, better
 - PCA9685 PWM driver, MG90D servo, flag material: the chime + vibration is enough
 - QIACHIP 12 V 433 MHz relay remote: replaced by the ESP-NOW remote
+- HiLetgo LM2596 adjustable buck: replaced by the fixed AMS1117-3.3 module (an adjustable output can be bumped above 3.3 V)
 - Adafruit INA260 → INA226 module; Newhaven NHD-3.12 → SH1122 module
 - STEMMA QT cables, 20-pin header, USB-to-TTL adapter (the LD2450's Bluetooth + Hi-Link's phone app cover zone viewing), spare ESP32-DevKitC
 
 ## Approximate totals
 | Group | ≈ $ |
 |---|---|
-| Amazon cart as it stands (incl. soldering station, cord, beacon, cells, LM2596) | ≈ 243 |
-| Still to add: fixed 3.3 V regulator (Pololu / DigiKey) | ≈ 13 + shipping |
-| Maybe: hookup wire, flux pen (if you don't have them) | ≈ 0–25 |
+| Amazon cart (everything for v0.0.1–v0.7.0, incl. soldering station, cord, beacon, cells, flux pen, AMS1117) | ≈ 245 |
+| Maybe: hookup wire (if you don't have it) | ≈ 0–15 |
+| Later: radar bracket, power bank, screws/standoffs, broker host | — |

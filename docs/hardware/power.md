@@ -11,7 +11,7 @@ Goal: every part gets clean power, and **the ESP32 never becomes the bottleneck*
         ├── 100 µF ─────────── MAX98357A VIN ── speaker
         ├── 100 µF ─────────── HLK-LD2450 radar (5 V)
         ├── ESP32 DevKit VIN ── (onboard AMS1117) ── 3.3 V MCU: ESP32 + INA226 logic
-        └── 3.3 V 1 A buck (Pololu D24V10F3 / Traco TSR 1-2433 / RECOM R-78E3.3-1.0)
+        └── AMS1117-3.3 module (fixed 3.3 V linear regulator)
                  └── 3.3 V aux: OLED (SH1122) · DRV2605L + motor
  All GND tied at one star point at the terminal block.
 ```
@@ -24,27 +24,28 @@ Goal: every part gets clean power, and **the ESP32 never becomes the bottleneck*
 | **3.3 V MCU total** | DevKit AMS1117 | ~131 mA | ~401 mA | |
 | OLED 2.08" SH1122 | 3.3 V aux | ~40 mA (mostly-dark text) | ~200 mA (budget) | No seller figure: **measure** |
 | DRV2605L + ERM motor | 3.3 V aux | 0 | ~120 mA | Motor rating |
-| **3.3 V aux total** | Buck 1 A | ~40 mA | **~320 mA (32 %)** | |
+| **3.3 V aux total** | AMS1117 module (~1 A rating) | ~40 mA | **~320 mA** (≈ 0.54 W of heat at worst; ~0.07 W typical) | |
 | HLK-LD2450 radar | 5 V | ~90 mA | ~120 mA | Third-party figures: **measure** |
 | MAX98357A + 4 Ω speaker | 5 V | ~20 mA | ~650 mA at 3 W (volume is capped well below) | Maxim datasheet |
-| **5 V total** (incl. ~250 mA for aux at worst, ~400 mA for the DevKit, ~120 mA LD2450) | Supply 3 A | **~0.3 A** | **~1.5 A (50 %)** | |
+| **5 V total** (incl. ~320 mA for aux at worst: a linear regulator draws the same current it supplies, ~400 mA for the DevKit, ~120 mA LD2450) | Supply 3 A | **~0.3 A** | **~1.5 A (50 %)** | |
 
 These are estimates. **Measure them** with the INA226 on the display's Power page and with the multimeter, then replace the "typical" column with real numbers.
 
 ## Rules
-1. **The DevKit 3V3 pin feeds only the ESP32 and µA-level parts.** Its AMS1117 linear regulator drops 1.7 V, so at 400 mA it dissipates ~0.7 W and gets hot. Don't add to it.
-2. **GPIO pins never power anything.** They carry signals only. Keep each pin under 20 mA (the LED is ~5 mA through 330 Ω).
-3. **Actuators run one at a time:** chime → rattle. Amp and motor peaks never overlap.
-4. **Decoupling:** 100 µF at the amp and at the radar, 10 µF + 0.1 µF at the aux buck output, short thick 5 V wires (22 AWG or heavier).
-5. **USB vs. external 5 V:** check whether the DOIT board has a diode between USB 5 V and VIN. If it doesn't, don't connect both at once while developing. Power the ESP32 from USB and share only GND with the 5 V rail.
-6. **I²C pull-ups go to 3.3 V only.** Every I²C board must be powered from a 3.3 V rail so its pull-ups don't put 5 V on the ESP32 pins. The MAX98357A's I²S inputs have no pull-ups, so 5 V VIN is safe there.
-7. **INA226 shunt:** use a module with an **R010** (10 mΩ, ~8 A full scale) or **R002** (2 mΩ, ~40 A) shunt. The INA226's shunt input tops out at 81.92 mV ([TI INA226 datasheet](https://www.ti.com/product/INA226)), so an R100 (0.1 Ω) module clips at ~0.8 A.
-8. **Monitoring:** brown-out detector enabled. Reset reason and brown-out count are stored in NVS. INA226 min/max/average current shows on the display and in MQTT `telemetry`.
-9. **Re-check at every milestone** that adds hardware (PR template checkbox).
+1. **Heat:** a linear regulator burns (5 V − 3.3 V) × current. The aux AMS1117 is a separate part from the DevKit's own one and carries only the OLED and haptic driver, so it stays well within limits; give it some air in the enclosure.
+2. **The DevKit 3V3 pin feeds only the ESP32 and µA-level parts.** Its AMS1117 linear regulator drops 1.7 V, so at 400 mA it dissipates ~0.7 W and gets hot. Don't add to it.
+3. **GPIO pins never power anything.** They carry signals only. Keep each pin under 20 mA (the LED is ~5 mA through 330 Ω).
+4. **Actuators run one at a time:** chime → rattle. Amp and motor peaks never overlap.
+5. **Decoupling:** 100 µF at the amp and at the radar, 10 µF + 0.1 µF at the AMS1117 input and output (it needs an output capacitor to stay stable; most modules include one), short thick 5 V wires (22 AWG or heavier).
+6. **USB vs. external 5 V:** check whether the DOIT board has a diode between USB 5 V and VIN. If it doesn't, don't connect both at once while developing. Power the ESP32 from USB and share only GND with the 5 V rail.
+7. **I²C pull-ups go to 3.3 V only.** Every I²C board must be powered from a 3.3 V rail so its pull-ups don't put 5 V on the ESP32 pins. The MAX98357A's I²S inputs have no pull-ups, so 5 V VIN is safe there.
+8. **INA226 shunt:** use a module with an **R010** (10 mΩ, ~8 A full scale) or **R002** (2 mΩ, ~40 A) shunt. The INA226's shunt input tops out at 81.92 mV ([TI INA226 datasheet](https://www.ti.com/product/INA226)), so an R100 (0.1 Ω) module clips at ~0.8 A.
+9. **Monitoring:** brown-out detector enabled. Reset reason and brown-out count are stored in NVS. INA226 min/max/average current shows on the display and in MQTT `telemetry`.
+10. **Re-check at every milestone** that adds hardware (PR template checkbox).
 
 ## Bring-up order (v0.2.0)
 1. Power supply → terminal. Measure 5.0 V with the multimeter, no load.
-2. Add the 3.3 V buck. Measure 3.3 V.
+2. Add the AMS1117-3.3 module. Measure 3.3 V. Touch-test its temperature later under load.
 3. Add the INA226 in the 5 V feed. Program its calibration register, read voltage and current over I²C, and compare with the multimeter.
 4. Add the OLED on 3.3 V aux. Watch the current change as more pixels light.
 5. Only then connect actuators (v0.3.0), one at a time, watching the Power page.

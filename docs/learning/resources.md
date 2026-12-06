@@ -38,7 +38,7 @@ These are the primary sources for each milestone. Read the listed sections **bef
 
 ## v0.2.0: Power rails and debug display
 - **Power design basics:** linear regulators vs buck converters and why the AMS1117 heats up (search "LDO power dissipation (Vin − Vout) × I"); decoupling and bulk capacitors
-- Pololu D24V10F3 product page and specs: https://www.pololu.com/product/2830 (or the datasheet of the Traco/RECOM part you buy)
+- AMS1117 datasheet (Advanced Monolithic Systems): dropout voltage, output capacitor for stability, thermal resistance
 - INA226 datasheet (TI): https://www.ti.com/product/INA226. Register map, **calibration register and current LSB**, shunt full scale (81.92 mV), conversion time, averaging
 - **I²C fundamentals:** NXP *UM10204 I²C-bus specification and user manual* (addressing, pull-ups, rise time)
 - ESP-IDF **I2C master** driver (bus/device handles, `i2c_master_transmit_receive`): *API Reference → Peripherals → I2C*

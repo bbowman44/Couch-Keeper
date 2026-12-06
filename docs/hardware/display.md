@@ -9,12 +9,12 @@ Tuning the BLE RSSI thresholds, the radar zones and zone latch, and the detector
 | Size / resolution | 2.08" diagonal, **256 × 64** pixels, 16 grey levels |
 | Controller | **SH1122** (Sino Wealth) |
 | Interface | **4-wire SPI**, 7-pin module: GND, VCC, SCL (SCK), SDA (MOSI), RES, DC, CS |
-| Supply | 3.3 V from the aux buck. Current isn't published by the seller: **measure it** (budgeted ~200 mA worst case) |
+| Supply | 3.3 V from the aux regulator (AMS1117). Current isn't published by the seller: **measure it** (budgeted ~200 mA worst case) |
 | Text capacity | 6×8 font: **8 lines × 42 chars** (small on a 2.08" panel; read it up close). 8×16 font: 4 lines × 32 chars |
 
 **Before wiring:**
 - Check the seller's page or the silkscreen: some SH1122 modules can be set to I²C or SPI with solder jumpers or resistors. Make sure yours is in **4-wire SPI** mode.
-- Check whether VCC accepts only 3.3 V or 3.3–5 V. Power it from the **3.3 V aux buck** either way, never from the DevKit's 3V3 pin.
+- Check whether VCC accepts only 3.3 V or 3.3–5 V. Power it from the **3.3 V aux regulator** either way, never from the DevKit's 3V3 pin.
 - Get the **SH1122 datasheet** (command table, display RAM layout, grey-scale) and treat it as the source of truth ([resources](../learning/resources.md#v020-power-rails-and-debug-display)).
 
 ## Wiring (VSPI)

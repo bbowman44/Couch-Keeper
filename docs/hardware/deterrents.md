@@ -5,7 +5,7 @@ Both implement the `Deterrent` interface and are driven by the deterrent manager
 ## Power
 The full architecture and current budget are in **[power.md](power.md)**. In short:
 - **5 V main** (Mean Well, measured by the INA226) feeds the MAX98357A VIN and the ESP32 DevKit VIN.
-- **3.3 V aux** (step-down buck) feeds the DRV2605L and its motor, and the OLED. The DRV2605L's I²C pull-ups then sit at 3.3 V, which is safe for the ESP32.
+- **3.3 V aux** (AMS1117-3.3 regulator) feeds the DRV2605L and its motor, and the OLED. The DRV2605L's I²C pull-ups then sit at 3.3 V, which is safe for the ESP32.
 - **Never** power the motor from the ESP32's 3.3 V regulator or a GPIO pin.
 - Brown-out symptoms: random resets when the amp or motor kicks in. Fixes: decoupling capacitors, short thick power wires, and the reset reason logged at boot.
 - Before plugging USB into the ESP32 while the external 5 V is also feeding its VIN pin, check the DOIT board's schematic for a protection diode between USB 5 V and VIN. If there isn't one, power the ESP32 from USB only during development, keep the 5 V rail for the other parts, and share only GND.

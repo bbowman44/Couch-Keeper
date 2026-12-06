@@ -68,7 +68,7 @@
 - [ ] 📚 Read the v0.2.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
 - [ ] Check whether the DOIT board has a USB-to-VIN diode (see [power.md](docs/hardware/power.md) rule 5)
 - [ ] Build the 5 V main rail (Mean Well → DC jack terminal); measure 5.0 V with no load
-- [ ] Add the 3.3 V aux buck + decoupling; measure 3.3 V
+- [ ] Add the AMS1117-3.3 aux regulator + decoupling; measure 3.3 V
 - [ ] `bus/` I²C master bus 0 (SDA 21, SCL 22) + I²C scan utility
 - [ ] INA226 driver (0x40): check the shunt marking, program the calibration register; bus voltage, current, power; min/max/avg; compare with the multimeter
 - [ ] Brown-out detector on; reset reason + brown-out count stored in NVS
