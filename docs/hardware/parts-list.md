@@ -35,7 +35,7 @@ Each line reads: **status** · **part** · where · ≈ $ · notes.
 - [ ] 🛒 **IN CART** · **YIHUA 926 III 60 W soldering station kit** (helping hands, tips, lead-free solder, solder sucker, tweezers) · Amazon · 44 · For the header pins on the breakouts. Lead-free solder needs a hotter tip (~350 °C); a **flux pen** makes it much easier
 - [ ] 🔴 **NEED** (if you don't have it) · 22 AWG solid hookup wire, a few colours · Amazon · 10–15 · For the 5 V and GND power runs; jumpers are fine for signals
 - [ ] 🛒 **IN CART** · **Chip Quik CQ4LF** no-clean liquid flux pen, 10 ml · Amazon · 8 · Clean joints with lead-free solder
-- [ ] 🔴 **NEED** (optional) · Extra lead-free rosin/no-clean core solder, 0.6–0.8 mm (e.g. Chip Quik SMDSWLF.031 or Kester SAC305 no-clean) · Amazon · 10–35 · Only if the solder in the YIHUA kit runs out or flows badly
+- [ ] 🛒 **IN CART** · **Chip Quik SMDSWLF.031** lead-free solder wire, SAC305 (Sn96.5/Ag3.0/Cu0.5), 0.031", 2 oz spool · Amazon · — · Easiest-flowing everyday lead-free alloy; matches the Chip Quik flux pen. Iron at ~350–370 °C
 
 ## Audio: gentle chimes (v0.1.0)
 - [ ] 🛒 **IN CART** · **MAX98357A I2S 3W Class D amp breakout, 2 pcs** (GODIYMODULES) · Amazon · 7 · I²S audio, runs from 5 V. The second one is a spare
@@ -107,6 +107,6 @@ Dropped by [ADR 0007](../adr/0007-minimal-hardware-set.md) or [ADR 0008](../adr/
 | Group | ≈ $ |
 |---|---|
 | Amazon cart as pasted 2026-12-06 (20 items, before tax) | ≈ 251.67 |
-| … after removing the LM2596 (no longer needed) | **≈ 241.18** |
+| … after removing the LM2596 (no longer needed) | **≈ 241.18** + the Chip Quik solder |
 | Maybe: hookup wire (if you don't have it) | ≈ 0–15 |
 | Later: radar bracket, power bank, screws/standoffs, broker host | — |
