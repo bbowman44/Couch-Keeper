@@ -77,7 +77,7 @@ The **Samsung SmartTag2 can't be used**: it changes its Bluetooth address and en
 - [ ] 🛒 **IN CART** · **TWTADE 10 kΩ linear (B10K) WH148 potentiometer, 3 pcs, with knobs and XH2.54 leads** · Amazon · 10 · Warning-delay knob on ADC1. Linear (B) taper is the right one
 
 ## ESP-NOW remote (v0.7.0)
-A spare DevKit becomes a handheld remote: arm/disarm, freeze, next page. See [PLANNING.md §11b](../../PLANNING.md#11b-esp-now-remote).
+A spare DevKit becomes a handheld remote: arm/disarm, freeze, next page. See [PLANNING.md §9](../../PLANNING.md#9-esp-now-remote).
 
 - [x] 🟢 **HAVE** · ESP32 DOIT DevKit V1 (spare) · — · —
 - [ ] 🛒 **IN CART** · 3 buttons from the 16 mm pack · — · —
@@ -88,7 +88,7 @@ A spare DevKit becomes a handheld remote: arm/disarm, freeze, next page. See [PL
 - [ ] ⏸️ **LATER** · M2/M3 screws and standoffs; optional cable gland for the power lead · Any · 5–8
 
 ## Broker host (v0.8.0)
-- [ ] ⏸️ **LATER** · Broker host, decided when v0.8.0 starts (see [PLANNING.md §13](../../PLANNING.md#13-broker-host)). Current plan: Raspberry Pi 4 (4 GB) + official PSU + passive case + high-endurance microSD (~$90–100)
+- [ ] ⏸️ **LATER** · Broker host, decided when v0.8.0 starts (see [PLANNING.md §12](../../PLANNING.md#12-broker-host)). Current plan: Raspberry Pi 4 (4 GB) + official PSU + passive case + high-endurance microSD (~$90–100)
 
 ## Optional
 - [ ] ⏸️ **LATER** · Logic analyzer (e.g. DreamSourceLab DSLogic Plus) · ~150 · Only if a bus misbehaves and you need to see the wire

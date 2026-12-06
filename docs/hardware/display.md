@@ -30,7 +30,7 @@ Tuning the BLE RSSI thresholds, the radar zones and zone latch, and the detector
 Start with the SPI clock at 10 MHz (check the SH1122's maximum in its datasheet). One full 256×64×4-bit frame is 8 KB, about 6.5 ms at 10 MHz.
 
 ## Freeze and page commands
-"Freeze" and "next page" are **commands**, so they can come from several places ([PLANNING.md §11a](../../PLANNING.md#11a-debug-display-and-freeze-command)):
+"Freeze" and "next page" are **commands**, so they can come from several places ([PLANNING.md §8](../../PLANNING.md#8-debug-display)):
 - **Local tactile button on GPIO 39** (bring-up). GPIO 39 is input-only with **no internal pull-up**: add an external **10 kΩ pull-up to 3.3 V**; the button pulls it to GND. Short press = freeze, long press (> 1 s) = next page.
 - **Serial console:** type `freeze` or `page` in the `idf.py monitor` session.
 - **ESP-NOW remote** (v0.7.0, [ADR 0008](../adr/0008-esp-now-remote.md)). Once it works, the local button is removed.
