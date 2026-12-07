@@ -1,0 +1,58 @@
+# clang-format style for Couch-Keeper firmware (C++23 / C17)
+# Close to ESP-IDF's own style (astyle "otbs", 4 spaces, see esp-idf/tools/ci/astyle-rules.yml),
+# with a 120-column limit. Option reference: https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+#
+# Format a file:   clang-format -i main/couch_keeper_main.cpp
+# Check only:      clang-format --dry-run --Werror main/couch_keeper_main.cpp
+
+BasedOnStyle: LLVM
+Standard: Latest
+ColumnLimit: 120
+IndentWidth: 4
+ContinuationIndentWidth: 4
+UseTab: Never
+LineEnding: DeriveLF               # keep each file's endings; git and .editorconfig handle LF vs CRLF
+InsertNewlineAtEOF: true
+
+# Braces: function bodies on their own line, everything else attached ("one true brace style").
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+  AfterClass: false
+  AfterStruct: false
+  AfterEnum: false
+  AfterUnion: false
+  AfterNamespace: false
+  AfterControlStatement: Never
+  BeforeElse: false
+  BeforeCatch: false
+  SplitEmptyFunction: false
+InsertBraces: true                  # always use braces on if/for/while bodies
+
+# Pointers and references bind to the name: `uint8_t *buf`, `const Foo &foo`
+PointerAlignment: Right
+ReferenceAlignment: Pointer
+
+# Classes and namespaces
+AccessModifierOffset: -4            # `public:` lines up with `class`
+NamespaceIndentation: None
+FixNamespaceComments: true
+
+# Switch: `case` at the same level as `switch`, as in ESP-IDF
+IndentCaseLabels: false
+
+# Short forms
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+
+# Line up register tables and #define lists
+AlignConsecutiveMacros: Consecutive
+AlignTrailingComments: true
+
+# Includes: keep the groups you write, sort within each group
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
+
+MaxEmptyLinesToKeep: 1

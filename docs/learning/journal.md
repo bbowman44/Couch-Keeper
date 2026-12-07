@@ -15,3 +15,24 @@ Step 6 of the learning loop ([../LEARNING-POLICY.md](../LEARNING-POLICY.md)): af
 ---
 
 <!-- Newest entries at the top -->
+
+### 2026-12-07: v0.0.1, concept check and finishing the skeleton
+**What I built / did:** Answered the v0.0.1 concept questions. Pinned C++23 for the whole project, saved the 4 MB flash size into `sdkconfig.defaults` with `idf.py save-defconfig`, stopped tracking `sdkconfig`, and added `.clang-format` and `.editorconfig`. Clean build, and the boot log now says 4 MB. Decided to skip CI for now since I'm the only one working on this.
+**What I learned (in my own words):** `sdkconfig` is generated and holds hundreds of values; `sdkconfig.defaults` holds only what I chose, so that's the file to commit. Menuconfig writes `sdkconfig`, and the build turns it into `build/config/sdkconfig.h`. A component is just a folder with its own `CMakeLists.txt` that becomes a library; only `main` has `app_main`. `${COMPONENT_LIB}` only exists inside a component, which is why my first C++ standard line broke CMake (and with it menuconfig). Project-wide flags go after `project()` with `idf_build_set_property`.
+**What confused me / open questions:** Why one bad CMake line stopped menuconfig from opening (it runs the configure step first). Line endings on Windows vs LF.
+**Sources I used (links + sections):** ESP-IDF Build System (component requirements, build properties), C++ Support, Application Startup Flow, Project Configuration.
+**AI help used:** explanation and review. AI-generated config: the C++23 line in `CMakeLists.txt`, `.clang-format`, `.editorconfig`, the `sdkconfig` line in `.gitignore`.
+
+### 2026-12-06: v0.0.1, toolchain, hello_world and blink
+**What I built / did:** Installed ESP-IDF v6.1.1 with the installation manager (took a while). Found my board has a CP2102 and an ESP32-D0WD-V3 rev 3.1 with 4 MB flash. Built and flashed hello_world and blink, then wrote the first Couch-Keeper skeleton by hand (`CMakeLists.txt`, `main/CMakeLists.txt`, `couch_keeper_main.cpp`) and got "Hello World!" on the monitor.
+**What I learned (in my own words):** You need the ESP-IDF PowerShell (or its activation script) or `idf.py` isn't found. The build goes CMake → Ninja → esptool, and `idf.py` is mostly a wrapper around those tools; the VS Code extension calls the same tools. Kconfig options live in `Kconfig` files, values in `sdkconfig`, and code sees them as `CONFIG_` macros. `app_main` must be called exactly that, return `void` and be `extern "C"`; the file name can be anything.
+**What confused me / open questions:** The blink example blinked GPIO 5, not my board's LED on GPIO 2, so I changed it in menuconfig. "OpenOCD failed to start" was the VS Code flash method set to JTAG; UART fixed it. hello_world said 2 MB but the chip is 4 MB (that's just the config default).
+**Sources I used (links + sections):** ESP-IDF Get Started, Build System, Project Configuration, C++ Support; esptool docs; a DOIT DevKit V1 pinout diagram.
+**AI help used:** explanation and doc pointers. No AI-generated code.
+
+### 2026-12-03 to 2026-12-05: Step 0, planning
+**What I built / did:** Planned the whole project: the design, roadmap, pin map, ADRs and the learning policy. Moved couch sensing from PIR to an mmWave radar, then cut the hardware down to a minimal set (BLE collar beacon, one LD2450 radar, chime and vibration, an OLED for debugging) with a spare ESP32 as an ESP-NOW remote later. Built the parts list from my Amazon cart and set things up to buy parts per milestone instead of all at once.
+**What I learned (in my own words):** How to pick parts that won't fight each other (INA219 over INA226 for our current range, a fixed 3.3 V regulator instead of an adjustable buck), and why my Samsung SmartTag2 can't be used as the collar beacon.
+**What confused me / open questions:** Which broker host to use; decided to leave that until v0.8.0.
+**Sources I used (links + sections):** Part datasheets and listings linked in `docs/hardware/`.
+**AI help used:** planning and docs written with Claude. No project code.

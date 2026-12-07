@@ -38,4 +38,4 @@ Every technical answer cites sources (link + section). If you can't cite somethi
 
 ## Before ending a session
 - Tick the finished items in `CHECKPOINTS.md` (with date, branch, PR, SHA), update **Current status**, and add a row to the **Session log**, including what kind of AI help was used.
-- Remind the owner to add a `docs/learning/journal.md` entry.
+- Write that day's `docs/learning/journal.md` entry: a brief, plain summary of the ideas, decisions and work. The owner reviews it.
