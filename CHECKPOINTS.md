@@ -14,7 +14,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | **v0.0.1**: toolchain and skeleton |
-| Next action | Write the project skeleton by hand (`CMakeLists.txt`, `main/`, `sdkconfig.defaults`); set the 4 MB flash size in `sdkconfig.defaults` |
+| Next action | Finish the skeleton (`sdkconfig.defaults` with 4 MB flash, C++23); answer the v0.0.1 concept questions; buy the v0.1.0 parts |
 | Blockers | None (hello_world/blink need only the board). Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | **v6.1.1** (installed with the ESP-IDF Installation Manager to `E:\Repos\esp`) |
 | Last updated | 2026-12-06 |
@@ -28,7 +28,7 @@
 
 ## v0.0.1: Toolchain and skeleton
 - [ ] Read the v0.0.1 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] Order parts (most are in a cart, nothing ordered yet); track them in [parts-list.md](docs/hardware/parts-list.md)
+- Parts are bought **per milestone**: each milestone below starts with a **Buy** item. Nothing is needed for v0.0.1 beyond the DevKit
 - [x] Identify the USB-serial chip on the DOIT board (CP2102 vs CH340) and install its driver: **CP2102**; chip is ESP32-D0WD-V3, silicon rev v3.1, **4 MB flash** (`esptool flash-id`; hello_world's "2MB" is only the config default) (2026-12-06)
 - [x] Install VS Code + ESP-IDF extension; install latest stable ESP-IDF; record the version above: v6.1.1 (2026-12-06)
 - [x] Build, flash and monitor `hello_world` (via the extension **and** via `idf.py`) (2026-12-06)
@@ -41,6 +41,7 @@
 - [ ] Tag `v0.0.1`, start `CHANGELOG.md`
 
 ## v0.1.0: I²S audio and chimes
+- [ ] **Buy for v0.1.0** (≈ $67): YIHUA 926 III soldering kit, Chip Quik CQ4LF flux pen, MAX98357A amp (2 pcs), CQRobot speakers. Use the kit's solder first; the Chip Quik SAC305 spool is optional. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Read the v0.1.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
 - [ ] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27) and speaker. Until the v0.2.0 rails exist, power it from the DevKit's 5V/VIN pin (USB) at low volume
 - [ ] `bus/` component: I²S standard-mode TX channel
@@ -52,6 +53,7 @@
 - [ ] Tag `v0.1.0`
 
 ## v0.2.0: Power rails and debug display
+- [ ] **Buy for v0.2.0** (≈ $72 + wire): Mean Well GST25A05-P1J, StarTech C13 cord, DC jack adapters, AMS1117-3.3 modules, INA219 (2 pcs), SH1122 OLED, 16 mm button pack (freeze button now; arm and remote buttons later), 22 AWG hookup wire if you have none. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Read the v0.2.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
 - [ ] Check whether the DOIT board has a USB-to-VIN diode (see "USB vs. external 5 V" in [power.md](docs/hardware/power.md))
 - [ ] Build the 5 V main rail (Mean Well → DC jack terminal); measure 5.0 V with no load
@@ -70,6 +72,7 @@
 - [ ] Tag `v0.2.0`
 
 ## v0.3.0: Haptics
+- [ ] **Buy for v0.3.0** (≈ $19): DRV2605L breakout, DIYables 1030 coin motors. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Read the v0.3.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
 - [ ] DRV2605L on I²C bus 0; scan shows 0x40 (INA219) and 0x5A (DRV2605L)
 - [ ] DRV2605L on 3.3 V aux. Driver (register-level): init, ERM mode, play effect
@@ -80,6 +83,7 @@
 - [ ] Tag `v0.3.0`
 
 ## v0.4.0: mmWave radar
+- [ ] **Buy for v0.4.0** (≈ $14 + bracket): HLK-LD2450 radar (check its connector/cable on the listing), plus a small bracket for calibration. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Read the v0.4.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
 - [ ] View the LD2450 with Hi-Link's phone app over its Bluetooth; understand its X/Y coordinate system; sketch rough zones
 - [ ] LD2450 on 5 V (+100 µF), UART2 (RX 16 ← radar TX, TX 17 → radar RX), 256000 8N1 with the UART event queue; capture raw bytes
@@ -95,6 +99,7 @@
 - [ ] Tag `v0.4.0`
 
 ## v0.5.0: BLE collar tag
+- [ ] **Buy for v0.5.0** (≈ $22): Blue Charm BC04P beacon. Spare CR2477 cells only if it doesn't ship with one. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Read the v0.5.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
 - [ ] Configure the tag (interval ~500 ms, TX power, note UUID/major/minor) in the vendor app
 - [ ] NimBLE observer: passive scan, filter by UUID/major/minor; release Classic BT memory
@@ -104,6 +109,7 @@
 - [ ] Tag `v0.5.0`
 
 ## v0.6.0: Detection logic and UI
+- [ ] **Buy for v0.6.0** (≈ $18): TWTADE B10K potentiometers, LED assortment (skip if you already have LEDs). Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Read the v0.6.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
 - [ ] Aggregator with modes FUSION / BLE_ONLY / RADAR_ONLY / ANY (host tests)
 - [ ] `command/` queue: arm/disarm, freeze, page from button and serial console (ready for the remote and MQTT)
@@ -117,6 +123,7 @@
 - [ ] Tag `v0.6.0`
 
 ## v0.7.0: ESP-NOW remote
+- [ ] **Buy for v0.7.0** (≈ $0–15): USB power bank + micro-USB cable, only if you don't own one. Buttons come from the v0.2.0 pack. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Read the v0.7.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
 - [ ] Remote hardware: spare DevKit + 3 buttons (arm, freeze, page) + onboard LED, powered from a USB power bank
 - [ ] Message format `{version, seq, command}` shared by both apps; host test for encode/decode
@@ -143,6 +150,7 @@
 - [ ] Tag `v0.8.0`
 
 ## v0.9.0: Phone and polish
+- [ ] **Buy for v0.9.0** (≈ $22): LMioEtool IP65 project box, M2/M3 screws and standoffs, optional cable gland. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Read the v0.9.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
 - [ ] Android MQTT dashboard: arm toggle, state, event list, telemetry, notifications
 - [ ] Remote access via Tailscale tested away from home

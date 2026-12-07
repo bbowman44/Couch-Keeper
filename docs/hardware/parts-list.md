@@ -8,13 +8,15 @@ This is the **minimal set** that does the job ([ADR 0007](../adr/0007-minimal-ha
 
 Parts come from **Amazon** (only well-reviewed sellers showing the exact part number) and **DigiKey** (authorized distributor). Prices are approximate USD.
 
+**Buy per milestone, not all at once.** Each section below is the milestone that first needs those parts, and each milestone in [CHECKPOINTS.md](../../CHECKPOINTS.md) starts with a **Buy** item. Order a section when you start its milestone; this spreads the cost and leaves room to change a part before paying for it.
+
 ## Status tags
 Every line starts with a checkbox and a status tag:
 
 | Tag | Meaning | Checkbox |
 |---|---|---|
 | 🟢 **HAVE** | Already owned | `[x]` |
-| 🛒 **IN CART** | In a cart, **not ordered yet** | `[ ]` |
+| 🛒 **IN CART** | On the Amazon list or cart, **not ordered yet** | `[ ]` |
 | 🔴 **NEED** | Still to find or add to a cart | `[ ]` |
 | 📦 **ORDERED** (date) | Ordered, on its way | `[x]` |
 | 📬 **ARRIVED** (date) | In hand | `[x]` |
@@ -25,32 +27,34 @@ Every line starts with a checkbox and a status tag:
 
 Each line reads: **status** · **part** · where · ≈ $ · notes.
 
-## Core: board, bench tools, consumables (v0.0.1)
+## Core: board and bench tools (have now)
 - [x] 🟢 **HAVE** · **3 × ESP32 DOIT DevKit V1** (ESP32-WROOM-32) · — · — · One is Couch-Keeper, one becomes the **ESP-NOW remote** (v0.7.0), one is a spare
 - [x] 🟢 **HAVE** · Breadboard · — · — · Assumed (the BB830 was marked redundant). Tell me if you don't have one
 - [x] 🟢 **HAVE** · Jumper wire kit (M-M / M-F) · — · —
 - [x] 🟢 **HAVE** · Multimeter (AstroAI AM33D) · — · — · Fine for 5 V work
 - [x] 🟢 **HAVE** · Electrolytic capacitor kit (incl. 100 µF) + 0.1 µF ceramics · — · — · Decoupling for the amp, the 3.3 V aux regulator and the LD2450
 - [x] 🟢 **HAVE** · Resistor kit (incl. 330 Ω for the LED, 10 kΩ for the freeze-button pull-up) · — · —
-- [ ] 🛒 **IN CART** · **YIHUA 926 III 60 W soldering station kit** (helping hands, tips, lead-free solder, solder sucker, tweezers) · Amazon · 44 · For the header pins on the breakouts. Lead-free solder needs a hotter tip (~350 °C); a **flux pen** makes it much easier
-- [ ] 🔴 **NEED** (if you don't have it) · 22 AWG solid hookup wire, a few colours · Amazon · 10–15 · For the 5 V and GND power runs; jumpers are fine for signals
-- [ ] 🛒 **IN CART** · **Chip Quik CQ4LF** no-clean liquid flux pen, 10 ml · Amazon · 8 · Clean joints with lead-free solder
-- [ ] 🛒 **IN CART** · **Chip Quik SMDSWLF.031** lead-free solder wire, SAC305 (Sn96.5/Ag3.0/Cu0.5), 0.031", 2 oz spool · Amazon · — · Easiest-flowing everyday lead-free alloy; matches the Chip Quik flux pen. Iron at ~350–370 °C
 
-## Audio: gentle chimes (v0.1.0)
+## Audio and soldering (v0.1.0)
+The amp's header pins need soldering, so the bench tools come with this milestone.
+
+- [ ] 🛒 **IN CART** · **YIHUA 926 III 60 W soldering station kit** (helping hands, tips, lead-free solder, solder sucker, tweezers) · Amazon · 44 · For the header pins on the breakouts. Lead-free solder needs a hotter tip (~350 °C); a **flux pen** makes it much easier
+- [ ] 🛒 **IN CART** · **Chip Quik CQ4LF** no-clean liquid flux pen, 10 ml · Amazon · 8 · Clean joints with lead-free solder
+- [ ] ⏸️ **LATER** (optional) · **Chip Quik SMDSWLF.031** lead-free solder wire, SAC305 (Sn96.5/Ag3.0/Cu0.5), 0.031", 2 oz spool · Amazon · — · Easiest-flowing everyday lead-free alloy; matches the Chip Quik flux pen. Iron at ~350–370 °C. Buy only if the solder in the YIHUA kit flows badly (≈ $36 with shipping)
 - [ ] 🛒 **IN CART** · **MAX98357A I2S 3W Class D amp breakout, 2 pcs** (GODIYMODULES) · Amazon · 7 · I²S audio, runs from 5 V. The second one is a spare
 - [ ] 🛒 **IN CART** · **CQRobot enclosed speaker 3 W 4 Ω, 70×31 mm, pair** (JST PH2.0 leads) · Amazon · 8 · Enclosed, so its sound is softer than a bare cone. Cut the JST plug off, or use a matching socket, to reach the amp's screw terminal
 
 ## Power rails and debug display (v0.2.0)
 See [power.md](power.md) and [display.md](display.md). Worst case is about **1.5 A**, so the 4 A supply runs at under 40 %.
 
+- [ ] 🔴 **NEED** (if you don't have it) · 22 AWG solid hookup wire, a few colours · Amazon · 10–15 · For the 5 V and GND power runs; jumpers are fine for signals
 - [ ] 🛒 **IN CART** · **Mean Well GST25A05-P1J** 5 V 4 A desktop supply, 2.1 mm plug · Amazon · 17 · Check that it ships from and is sold by Amazon or an authorized Mean Well distributor. **It has a 3-pin IEC C14 inlet and usually comes without a mains cord**
 - [ ] 🛒 **IN CART** · **StarTech PXT10110** 10 ft NEMA 5-15P to C13 power cord, 18 AWG, UL listed · Amazon · 9 · Mains cord for the Mean Well supply
 - [ ] 🛒 **IN CART** · **Female DC barrel jack to screw terminal adapters, 10 pcs** (Posdou) · Amazon · 5 · Brings the 5 V rail onto the breadboard. Confirm they're **5.5 × 2.1 mm** to match the supply's plug (the "12V" in the listing is just the usual use; they're fine at 5 V)
 - [ ] 🛒 **IN CART** · **HiLetgo AMS1117-3.3 regulator module, 10 pcs** (800 mA rating) · Amazon · 6.49 · Dedicated 3.3 V aux rail for the OLED and haptic driver, so the DevKit's own regulator only powers the ESP32. Fixed output, so it can't drift. Linear: warm at the ~320 mA worst case (~0.5 W, 40 % of its rating), cool at the usual ~40 mA. Leave some air around it. The other 9 are spares (the remote can use one later)
 - [ ] 🛒 **IN CART** · **DORHEA INA219 current/power monitor module, 2 pcs** · Amazon · 6.99 · I²C power monitor on the 5 V feed. With the usual 0.1 Ω shunt it reads up to **±3.2 A**, about double our ~1.5 A worst case. On arrival, check the shunt is marked **R100** (0.1 Ω). Second one is a spare
 - [ ] 🛒 **IN CART** · **D-FLIFE 2.08" SH1122 256×64 OLED, SPI 7-pin, white** · Amazon · 17 · Debug dashboard (8 lines × 42 chars). Check whether it's set for SPI and whether VCC is 3.3 V only or 3.3–5 V
-- [ ] 🛒 **IN CART** · Freeze/page button: use one of the **16 mm momentary buttons** (see UI) · — · — · Freeze for bring-up; replaced by the ESP-NOW remote in v0.7.0
+- [ ] 🛒 **IN CART** · **16 mm momentary push buttons, 24 pcs, assorted colours** · Amazon · 11 · First needed here for the freeze/page button (replaced by the ESP-NOW remote in v0.7.0). The same pack covers the arm button (v0.6.0) and the remote's buttons (v0.7.0)
 
 ## Vibration (v0.3.0)
 - [ ] 🛒 **IN CART** · **DRV2605L haptic motor controller breakout** (AVEQUZL) · Amazon · 11 · I²C 0x5A, built-in effect library. Power it from **3.3 V** so its I²C pull-ups stay at 3.3 V
@@ -66,21 +70,21 @@ See [mmwave-radar.md](mmwave-radar.md) and [ADR 0006](../adr/0006-mmwave-radar-d
 The **Samsung SmartTag2 can't be used**: it changes its Bluetooth address and encrypts its broadcasts on purpose (anti-tracking), and its power and interval can't be set. Keep it on the collar for lost-dog finding, and add a beacon next to it.
 
 - [ ] 🛒 **IN CART** · **Blue Charm Beacons BC04P-MultiBeacon** (with movement sensor), 1 pack · Blue Charm on Amazon · 22 · Configurable TX power and interval, replaceable battery. **Set it to advertise all the time**, not only on movement: a sleeping dog must stay visible, or the zone latch releases
-- [ ] 🛒 **IN CART** · **Philips CR2477** 3 V lithium coin cells, 5 pack · Amazon · 14 · Spares for the beacon. **Confirm the BC04P's cell type is CR2477** on its listing before ordering; the beacon ships with a cell, so these can wait
+- [ ] ⏸️ **LATER** (if needed) · **Philips CR2477** 3 V lithium coin cells, 5 pack · Amazon · 14 · Spares for the beacon. **Confirm the BC04P's cell type is CR2477** on its listing before ordering; the beacon ships with a cell, so these can wait
 - [x] 🟢 **HAVE** · Collar holder · — · —
 
 **Requirements before buying any beacon:** a **static** MAC or a fixed iBeacon UUID/major/minor; **TX power and interval configurable** in the vendor app; IP67; a replaceable battery.
 
 ## UI: arm button, LED, knob (v0.6.0)
-- [ ] 🛒 **IN CART** · **16 mm momentary push buttons, 24 pcs, assorted colours** · Amazon · 11 · Arm button, freeze button and the remote's buttons all come from this pack
-- [ ] 🛒 **IN CART** · **3 mm & 5 mm LED assortment, 300 pcs** · Amazon · 8 · Armed indicator (needs a 330 Ω resistor). A 5 mm panel bezel is optional
+- [ ] Arm button from the 16 mm pack (bought for v0.2.0) · — · —
+- [ ] 🛒 **IN CART** · **3 mm & 5 mm LED assortment, 300 pcs** · Amazon · 8 · Armed indicator (needs a 330 Ω resistor). **Skip it if you already have a few LEDs.** A 5 mm panel bezel is optional
 - [ ] 🛒 **IN CART** · **TWTADE 10 kΩ linear (B10K) WH148 potentiometer, 3 pcs, with knobs and XH2.54 leads** · Amazon · 10 · Warning-delay knob on ADC1. Linear (B) taper is the right one
 
 ## ESP-NOW remote (v0.7.0)
 A spare DevKit becomes a handheld remote: arm/disarm, freeze, next page. See [PLANNING.md §9](../../PLANNING.md#9-esp-now-remote).
 
 - [x] 🟢 **HAVE** · ESP32 DOIT DevKit V1 (spare) · — · —
-- [ ] 🛒 **IN CART** · 3 buttons from the 16 mm pack · — · —
+- [ ] 3 buttons from the 16 mm pack (bought for v0.2.0) · — · —
 - [ ] ⏸️ **LATER** · USB power bank (or one you already own) + micro-USB cable · — · 0–15 · Powers the remote
 
 ## Enclosure (v0.9.0)
@@ -103,10 +107,19 @@ Dropped by [ADR 0007](../adr/0007-minimal-hardware-set.md) or [ADR 0008](../adr/
 - Adafruit INA260 → INA219 breakout (an INA226 module was considered, then swapped); Newhaven NHD-3.12 → SH1122 module
 - STEMMA QT cables, 20-pin header, USB-to-TTL adapter (the LD2450's Bluetooth + Hi-Link's phone app cover zone viewing), spare ESP32-DevKitC
 
-## Approximate totals
-| Group | ≈ $ |
-|---|---|
-| Amazon cart as pasted 2026-12-06 (20 items, before tax) | ≈ 251.67 |
-| … after removing the LM2596 (no longer needed) | **≈ 241.18** + the Chip Quik solder |
-| Maybe: hookup wire (if you don't have it) | ≈ 0–15 |
-| Later: radar bracket, power bank, screws/standoffs, broker host | — |
+## Approximate totals by milestone
+Amazon list prices as of 2026-12-06, before tax.
+
+| Milestone | Buy | ≈ $ |
+|---|---|---|
+| v0.1.0 | Soldering kit, flux pen, MAX98357A, speakers | 67 |
+| v0.2.0 | Mean Well, cord, DC jacks, AMS1117, INA219, SH1122, button pack (+ hookup wire if needed) | 72 (+ 0–15) |
+| v0.3.0 | DRV2605L, coin motors | 19 |
+| v0.4.0 | HLK-LD2450 (+ bracket) | 14 (+ 5) |
+| v0.5.0 | BC04P beacon | 22 |
+| v0.6.0 | Potentiometers, LEDs (optional) | 18 |
+| v0.7.0 | Power bank, only if you don't own one | 0–15 |
+| v0.8.0 | Broker host (decided then) | ~90–100 |
+| v0.9.0 | Enclosure, screws/standoffs | 22 |
+| **v0.1.0–v0.6.0 + v0.9.0** | | **≈ 227** |
+| Optional | Chip Quik solder (≈ 36), CR2477 spares (14) | ≈ 50 |
