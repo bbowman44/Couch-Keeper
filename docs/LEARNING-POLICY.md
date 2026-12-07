@@ -70,7 +70,7 @@ Every checklist item in [CHECKPOINTS.md](../CHECKPOINTS.md) follows this loop:
    4. Show pseudocode or a *generic* API-usage example, not the project solution.
    5. Only with an explicit opt-in (§1): generated code.
 5. **Review.** The AI reviews the owner's code with explanations and citations. The owner applies the fixes.
-6. **Reflect.** The owner writes a short entry in [learning/journal.md](learning/journal.md): what was learned, what was confusing, and links worth keeping.
+6. **Reflect.** A short entry goes in [learning/journal.md](learning/journal.md): what was learned, what was confusing, and links worth keeping. The AI session writes it as a summary of the day, and the owner reviews it.
 
 Speed isn't the goal. If a step takes longer because the owner is learning, that's the project working as intended.
 

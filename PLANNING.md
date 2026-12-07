@@ -201,7 +201,7 @@ Couch-Keeper/
 - [Conventional Commits](https://www.conventionalcommits.org/); a SemVer tag per milestone, a `CHANGELOG.md`, and a GitHub Release with the firmware binary.
 - GitHub Issues, a Project board and one Milestone per roadmap row.
 - PR template checklist: builds and is formatted; docs updated; power budget re-checked if hardware changed; CHECKPOINTS updated; journal entry written; no AI-generated code, or it is disclosed.
-- CI: ESP-IDF firmware build (pinned version), clang-format check, host unit tests.
+- CI: ESP-IDF firmware build (pinned version), clang-format check, host unit tests. Deferred to v1.0.0 while this is a one-person project (owner decision, 2026-12-07); until then, builds and format checks run locally.
 
 ## 16. Roadmap
 
@@ -210,7 +210,7 @@ Each milestone starts with its reading list and ends with a journal entry and a 
 | Version | Milestone | Main skills |
 |---|---|---|
 | Step 0 | Planning documents | Git and PR workflow |
-| v0.0.1 | ESP-IDF installed, `blink` flashed, project skeleton, CI, formatting | Toolchain, flashing, CI |
+| v0.0.1 | ESP-IDF installed, `blink` flashed, project skeleton, formatting (CI deferred to v1.0.0) | Toolchain, flashing, build system |
 | v0.1.0 | I²S audio: melody synth and chime catalogue | I²S, DMA, first FreeRTOS task |
 | v0.2.0 | Power rails, INA219, SH1122 debug display, freeze commands, telemetry snapshot | Power design, SPI, I²C, display drivers |
 | v0.3.0 | DRV2605L haptics and the deterrent manager | I²C drivers, actuators |

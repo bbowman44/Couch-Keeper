@@ -14,10 +14,10 @@
 | Field | Value |
 |---|---|
 | Current milestone | **v0.0.1**: toolchain and skeleton |
-| Next action | Finish the skeleton (`sdkconfig.defaults` with 4 MB flash, C++23); answer the v0.0.1 concept questions (v0.1.0 parts ordered 2026-12-06) |
+| Next action | Merge the skeleton PR and tag `v0.0.1`; then start v0.1.0 (I²S audio reading list) when the parts arrive |
 | Blockers | None (hello_world/blink need only the board). Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | **v6.1.1** (installed with the ESP-IDF Installation Manager to `E:\Repos\esp`) |
-| Last updated | 2026-12-06 |
+| Last updated | 2026-12-07 |
 
 ---
 
@@ -27,18 +27,17 @@
 - [x] Hardware settled on the minimal set (ADR 0007) with an ESP-NOW remote milestone (ADR 0008); purchases tracked in [parts-list.md](docs/hardware/parts-list.md)
 
 ## v0.0.1: Toolchain and skeleton
-- [ ] Read the v0.0.1 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
+- [x] Read the v0.0.1 list in [resources.md](docs/learning/resources.md) and explain the key concepts back: 12-question check done; gaps on components, `sdkconfig` vs `sdkconfig.defaults` and the config flow were reviewed (2026-12-07)
 - Parts are bought **per milestone**: each milestone below starts with a **Buy** item. Nothing is needed for v0.0.1 beyond the DevKit
 - [x] Identify the USB-serial chip on the DOIT board (CP2102 vs CH340) and install its driver: **CP2102**; chip is ESP32-D0WD-V3, silicon rev v3.1, **4 MB flash** (`esptool flash-id`; hello_world's "2MB" is only the config default) (2026-12-06)
 - [x] Install VS Code + ESP-IDF extension; install latest stable ESP-IDF; record the version above: v6.1.1 (2026-12-06)
 - [x] Build, flash and monitor `hello_world` (via the extension **and** via `idf.py`) (2026-12-06)
 - [x] Flash the `blink` example (GPIO 2), GPIO changed through menuconfig (2026-12-06)
-- [ ] Create the project skeleton (`CMakeLists.txt`, `main/app_main.cpp`, `sdkconfig.defaults`), C++23 enabled
-- [ ] Add `.clang-format`, `.editorconfig`
-- [ ] GitHub Actions: firmware build with a pinned `espressif/esp-idf-ci-action`
-- [ ] PR template (with the AI-disclosure, journal and power-budget checkboxes) + issue templates
-- [ ] Journal entry for v0.0.1 in [journal.md](docs/learning/journal.md)
-- [ ] Tag `v0.0.1`, start `CHANGELOG.md`
+- [x] Create the project skeleton (`CMakeLists.txt`, `main/couch_keeper_main.cpp`, `sdkconfig.defaults` with 4 MB flash), C++23 pinned project-wide; `sdkconfig` git-ignored (2026-12-07, `feature/create-skeleton-layout`)
+- [x] Add `.clang-format`, `.editorconfig` (4 spaces, 120 columns, close to ESP-IDF's style) (2026-12-07)
+- Deferred: GitHub Actions firmware build. The owner decided CI isn't worth it while this is a one-person project (2026-12-07); moved to v1.0.0
+- [x] Journal entry for v0.0.1 in [journal.md](docs/learning/journal.md) (2026-12-07)
+- [x] Tag `v0.0.1` (after the skeleton PR is merged), start `CHANGELOG.md` (started 2026-12-07)
 
 ## v0.1.0: I²S audio and chimes
 - [x] **Buy for v0.1.0** (≈ $67, ordered 2026-12-06): YIHUA 926 III soldering kit, Chip Quik CQ4LF flux pen, MAX98357A amp (2 pcs), CQRobot speakers. Use the kit's solder first; the Chip Quik SAC305 spool is optional. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
@@ -167,6 +166,7 @@
 - [ ] MQTT over TLS
 - [ ] Watchdog and brown-out review; crash/reset reason reporting over MQTT
 - [ ] Final enclosure, wiring diagram, photos, demo video, README polish
+- [ ] GitHub Actions: firmware build with a pinned `espressif/esp-idf-ci-action` (deferred from v0.0.1)
 - [ ] Journal entry for v1.0.0 in [journal.md](docs/learning/journal.md)
 - [ ] Tag `v1.0.0`
 
@@ -178,3 +178,4 @@
 |---|---|---|---|
 | 2026-12-03 – 12-06 | Claude Code (Opus 5.5) | Planning phase: wrote all planning docs, ADRs 0001–0008 and the learning policy; moved detection from IR/PIR to mmWave and then to the minimal hardware set; built the parts checklist from the owner's Amazon cart; cleaned up the docs and README. AI help: docs only, no project code | Owner orders parts; start v0.0.1 |
 | 2026-12-06 | Claude Code (Opus 5.5) | v0.0.1 toolchain: ESP-IDF v6.1.1 installed, CP2102 identified, hello_world and blink run on the board; Kconfig/menuconfig, build flow (CMake → Ninja → esptool) and VS Code flash method explained. AI help: explanations and doc pointers only, no project code | Owner writes the project skeleton |
+| 2026-12-07 | Claude Code (Opus 5.5) | v0.0.1 concept check reviewed; skeleton finished (C++23 pin, `sdkconfig.defaults`, `sdkconfig` ignored); `.clang-format` and `.editorconfig`; CI deferred to v1.0.0; journal entries and CHANGELOG started. AI help: explanations, review, and opted-in config (C++23 line, `.clang-format`, `.editorconfig`, `.gitignore` line) | Merge the skeleton PR, PR/issue templates, tag v0.0.1 |

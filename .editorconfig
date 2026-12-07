@@ -1,0 +1,28 @@
+# EditorConfig: basic file rules for every editor (https://editorconfig.org)
+# Matches ESP-IDF's own .editorconfig: 4-space indent, LF line endings.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{c,cc,cpp,h,hpp}]
+max_line_length = 120
+
+[{CMakeLists.txt,*.cmake}]
+max_line_length = 120
+
+# Markdown uses two trailing spaces for a line break
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{yml,yaml,json}]
+indent_size = 2
+
+[{Makefile,*.mk}]
+indent_style = tab
