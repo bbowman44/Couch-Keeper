@@ -17,13 +17,21 @@ The full architecture and current budget are in **[power.md](power.md)**. In sho
 | LRC (WS) | GPIO 25 |
 | DIN | GPIO 27 |
 | VIN / GND | 5 V / GND |
-| GAIN | Leave floating (9 dB). Lower it later if needed |
-| SD | Leave floating (mono L+R average) |
+| GAIN | Floating = 9 dB. Lower it later if needed (see the GAIN table in the datasheet) |
+| SD (SD_MODE) | Selects the channel. Adafruit's board has a 1 MΩ pull-up that makes it play the (L+R)/2 mix; **check whether this clone has it** |
 - ESP-IDF `i2s_std` driver, TX, 16-bit mono, 16 kHz (enough for chimes).
 - Volume is capped in software (sample scaling) and never above the configured maximum.
 
+### Bring-up notes (v0.1.0)
+- **Solder the header pins first** (your first soldering): flux on the pads, iron at ~350 °C, heat pad and pin together for 2–3 s, feed solder into the joint, not onto the iron. Check each joint is shiny and cone-shaped, with no bridges between pins.
+- **Speaker:** the CQRobot speaker has a JST PH2.0 plug. Cut it off and strip the wires for the amp's screw terminal, or use a matching JST socket.
+- **Power until v0.2.0:** amp VIN from the DevKit's **VIN** pin (USB 5 V) and GND to GND. Keep the volume low; USB can supply only ~500 mA.
+- **If there's no sound:** check SD_MODE first. Per the datasheet's SD_MODE table, a low voltage on that pin means **shutdown**. On a board without the pull-up, tie SD to VIN through a ~1 MΩ resistor for the (L+R)/2 mix, as Adafruit does. Then check BCLK/LRC/DIN pin numbers and that the TX channel is enabled.
+- **ESP32 mono quirk:** with 16-bit mono data the original ESP32 swaps every two samples on the line (see the note under the mono tables in the ESP-IDF I2S docs). A tone may still sound fine, but know where to look if a melody sounds wrong.
+- **GPIO 25 and 26** are also the ESP32's DAC pins; that doesn't matter here because the I2S driver takes them over.
+
 ## Vibration: DRV2605L (I²C bus 0, 0x5A)
-- ERM mode, with the Adafruit 10 mm vibrating disc motor on the motor terminals.
+- ERM mode, with a DIYables 1030 coin motor (10 × 3 mm, 3 V) on the motor terminals.
 - Uses the built-in effect library, e.g. soft "strong click", "buzz" or "ramp up" effects. Exact IDs are chosen in v0.3.0.
 - Mount the motor firmly against the inside wall of the enclosure so the whole box buzzes and rattles a little.
 - Warning stage: one short soft pulse. Deter round: a ~0.5 s buzz sequence.
