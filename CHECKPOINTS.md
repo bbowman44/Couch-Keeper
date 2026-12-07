@@ -14,7 +14,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | **v0.0.1**: toolchain and skeleton |
-| Next action | Finish the skeleton (`sdkconfig.defaults` with 4 MB flash, C++23); answer the v0.0.1 concept questions; buy the v0.1.0 parts |
+| Next action | Finish the skeleton (`sdkconfig.defaults` with 4 MB flash, C++23); answer the v0.0.1 concept questions (v0.1.0 parts ordered 2026-12-06) |
 | Blockers | None (hello_world/blink need only the board). Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | **v6.1.1** (installed with the ESP-IDF Installation Manager to `E:\Repos\esp`) |
 | Last updated | 2026-12-06 |
@@ -41,7 +41,7 @@
 - [ ] Tag `v0.0.1`, start `CHANGELOG.md`
 
 ## v0.1.0: I²S audio and chimes
-- [ ] **Buy for v0.1.0** (≈ $67): YIHUA 926 III soldering kit, Chip Quik CQ4LF flux pen, MAX98357A amp (2 pcs), CQRobot speakers. Use the kit's solder first; the Chip Quik SAC305 spool is optional. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
+- [x] **Buy for v0.1.0** (≈ $67, ordered 2026-12-06): YIHUA 926 III soldering kit, Chip Quik CQ4LF flux pen, MAX98357A amp (2 pcs), CQRobot speakers. Use the kit's solder first; the Chip Quik SAC305 spool is optional. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Read the v0.1.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
 - [ ] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27) and speaker. Until the v0.2.0 rails exist, power it from the DevKit's 5V/VIN pin (USB) at low volume
 - [ ] `bus/` component: I²S standard-mode TX channel
