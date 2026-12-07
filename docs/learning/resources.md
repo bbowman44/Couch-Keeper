@@ -23,12 +23,16 @@ These are the primary sources for each milestone. Read the listed sections **bef
 - Architecture Decision Records: https://adr.github.io/ (Michael Nygard's original template is linked there)
 
 ## v0.0.1: Toolchain and skeleton
-- ESP-IDF **Get Started** (VS Code extension and CLI): Programming Guide → *Get Started*
-- ESP-IDF **Build System** (components, `CMakeLists.txt`, `idf_component_register`): Programming Guide → *API Guides → Build System*
-- **Kconfig / menuconfig** and `sdkconfig.defaults`: *API Guides → Project Configuration*
-- C++ support in ESP-IDF (exceptions/RTTI flags, language standard): *API Guides → C++ Support*
-- **Board pinout** (DOIT DevKit V1, 30-pin): [ESP32-DevKit-V1-Pinout-Diagram.png](../hardware/ESP32-DevKit-V1-Pinout-Diagram.png). Check pins against the ESP32-WROOM-32 datasheet (*Pin Definitions*) and the ESP32 datasheet (*Strapping Pins*). Onboard blue LED = GPIO 2, BOOT = GPIO 0, USB-serial = CP2102 on UART0 (GPIO 1/3)
-- GitHub Actions basics: https://docs.github.com/actions, and the `espressif/esp-idf-ci-action` README on GitHub
+Links point to the *stable* docs; pick **v6.1** in each page's version selector to match the pinned ESP-IDF.
+
+- **Get Started** (VS Code extension and CLI): [Get Started](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/index.html), [Windows setup](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/windows-setup.html) (environment activation), [Establish Serial Connection](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/establish-serial-connection.html) (USB-serial chip, UART0)
+- **Build System** (components, `CMakeLists.txt`, `idf_component_register`): [Build System](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/build-system.html): *Example Project*, *Minimal Example CMakeLists*, *Component CMakeLists Files*, *Component Requirements*, *Using the Build System*
+- **idf.py** (commands, options, `--help`): [idf.py](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/tools/idf-py.html)
+- **Kconfig / menuconfig** and `sdkconfig.defaults`: [Project Configuration](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/kconfig.html), [Custom sdkconfig defaults](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/build-system.html#custom-sdkconfig-defaults), [Configuration Options Reference](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/kconfig-reference.html) (e.g. flash size)
+- **C++ support** (`app_main`, exceptions/RTTI flags, language standard): [C++ Support](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/cplusplus.html)
+- **Start-up** (what runs before and after `app_main`): [Application Startup Flow](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/startup.html)
+- **Board pinout** (DOIT DevKit V1, 30-pin): [ESP32-DevKit-V1-Pinout-Diagram.png](../hardware/ESP32-DevKit-V1-Pinout-Diagram.png). Check pins against the [ESP32-WROOM-32 datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf) (*Pin Definitions*) and the [ESP32 datasheet](https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf) (*Strapping Pins*). Onboard blue LED = GPIO 2, BOOT = GPIO 0, USB-serial = CP2102 on UART0 (GPIO 1/3)
+- **GitHub Actions**: [GitHub Actions docs](https://docs.github.com/actions), and the [`espressif/esp-idf-ci-action`](https://github.com/espressif/esp-idf-ci-action) README
 
 ## v0.1.0: I²S audio
 - ESP-IDF **I2S** driver (standard mode, TX channel, DMA buffers): *API Reference → Peripherals → I2S*
