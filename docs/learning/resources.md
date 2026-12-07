@@ -35,11 +35,29 @@ Links point to the *stable* docs; pick **v6.1** in each page's version selector 
 - **GitHub Actions**: [GitHub Actions docs](https://docs.github.com/actions), and the [`espressif/esp-idf-ci-action`](https://github.com/espressif/esp-idf-ci-action) README
 
 ## v0.1.0: I²S audio
-- ESP-IDF **I2S** driver (standard mode, TX channel, DMA buffers): *API Reference → Peripherals → I2S*
-- MAX98357A datasheet (Analog Devices / Maxim): https://www.analog.com/en/products/max98357a.html. Sections on the I²S timing, gain and SD_MODE pins
-- Adafruit MAX98357 learn guide (wiring): https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp
-- FreeRTOS **tasks and queues**: FreeRTOS book, chapters on task management and queue management; ESP-IDF *API Reference → System → FreeRTOS*
-- **Digital audio synthesis:** sampling rate, Nyquist, sine-table/phase-accumulator oscillators, ADSR envelopes. Search "direct digital synthesis phase accumulator" (Analog Devices' MT-085 tutorial *Fundamentals of Direct Digital Synthesis*)
+Pick **v6.1** in the ESP-IDF docs' version selector.
+
+- **I²S, the protocol:** NXP [I²S bus specification (UM11732)](https://www.nxp.com/docs/en/user-manual/UM11732.pdf): the three lines (bit clock, word select, data) and the frame timing
+- **ESP-IDF I2S driver:** [I2S](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2s.html): *Standard Mode* (TX), *Data Transport*, the slot and data-width tables, and *Application Notes* (DMA buffer sizing). Note the ESP32 note under the mono tables: **16-bit mono data is swapped every two samples on the original ESP32**
+- **Example in your install:** `E:\Repos\esp\.espressif\v6.1.1\esp-idf\examples\peripherals\i2s\i2s_basic\i2s_std`. Read it; don't copy it
+- **ESP32 hardware:** [ESP32 Technical Reference Manual](https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf), I2S chapter (optional, for how the peripheral and its DMA work underneath the driver)
+- **MAX98357A:** [datasheet (PDF)](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf): pin description, the **SD_MODE** table (shutdown / left / right / (L+R)/2), the **GAIN** table, supported sample rates, and the I²S timing diagram
+- **Wiring guide:** [Adafruit MAX98357 learn guide](https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp) (pinouts and the SD/GAIN resistors on their board; clones may differ)
+- **FreeRTOS tasks and queues:** [ESP-IDF FreeRTOS overview](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos.html) and the free [FreeRTOS kernel book](https://github.com/FreeRTOS/FreeRTOS-Kernel-Book) (chapters on task management and queue management)
+- **Digital audio synthesis:** sampling rate and Nyquist, phase-accumulator oscillators, ADSR envelopes. Analog Devices [MT-085: Fundamentals of Direct Digital Synthesis](https://www.analog.com/media/en/training-seminars/tutorials/MT-085.pdf)
+- **Components:** [Build System → Component CMakeLists Files](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/build-system.html#component-cmakelists-files) and `idf.py create-component` for the first `bus/` and `deterrent/` components
+- **Host unit tests:** [Running Applications on Host](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/host-apps.html) (the Linux target; on Windows this needs WSL, so decide the approach when you reach that item)
+
+### v0.1.0 concept check
+Answer these in your own words before or while you write the code:
+1. What does each of the three I²S lines (BCLK, LRC/WS, DIN) carry, and how does the bit clock rate follow from the sample rate, bit depth and number of channels?
+2. What is DMA, and why does the I2S driver use DMA buffers instead of the CPU writing each sample?
+3. How does the MAX98357A's SD_MODE pin choose left, right or mixed audio, and what happens if it's left floating on a board with no pull-up resistor?
+4. What does the GAIN pin set, and why start with a low gain for a dog-welfare device?
+5. Why is 16 kHz enough for chimes? What's the highest frequency it can reproduce?
+6. How does a phase accumulator produce a tone of a given frequency from a sine table?
+7. What is an envelope (attack/decay), and why does a note without one click?
+8. Why does audio run in its own FreeRTOS task fed by a queue, instead of being called directly from the code that decides to play a chime?
 
 ## v0.2.0: Power rails and debug display
 - **Power design basics:** linear regulators vs buck converters and why the AMS1117 heats up (search "LDO power dissipation (Vin − Vout) × I"); decoupling and bulk capacitors
