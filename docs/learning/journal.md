@@ -16,6 +16,22 @@ Step 6 of the learning loop ([../LEARNING-POLICY.md](../LEARNING-POLICY.md)): af
 
 <!-- Newest entries at the top -->
 
+### 2026-12-11: v0.1.0, how to go from a part to working code
+**What I built / did:** Confirmed the amp has the SD_MODE pull-up (a "105" 1 MΩ resistor between SD and VIN, traces visible). Then stepped back from resources.md to work out how anyone learns to connect a new part to a microcontroller, before writing any I²S code.
+**What I learned (in my own words):**
+> "you have your part, and you already know your microcontroller. So you need to connect the two between each other. And there's a lot of things in between, which is the protocol you use, the types of microcontroller you're using, the type of part, what type of, I guess, language, C or C++, and how all of that is used in the programming for conjunction between them."
+
+> "the order of operations that you should take is from part to datasheet for that part. And then you need to verify that the part is going to match your ESP32 or microcontroller in general. So you to make sure that it supports the protocol that you're trying to use, which in this case is I2S. And if it supports that, then you need to figure out how to use that protocol and set that up."
+
+> "the major vendors that are typically used as much as they are because of their documentation ... who would want to use a microcontroller that doesn't have documentation and no one would know how to use if there were no resources available for it? ... And the same goes for parts. If it's well documented, has a data sheet, which is pretty much required for both the microcontroller and the part in order to use."
+
+> "I can see why we started with [I²S] because of the simplicity of it ... instead of other ones with registers that we have to read data from and convert all of that information back into usable data."
+
+The full chain: part → datasheet (pins, limits, protocol, data format, registers?) → is it compatible with my MCU (protocol, logic voltage, power, pins) → MCU docs, SDK and examples → open the channel with values from my design → talk to the part's registers if it has any → send or receive the data → structure it (tasks, timing) and verify. Every big vendor (Espressif, ST, Nordic, NXP, TI) gives the same set: datasheet, reference manual, SDK, examples, errata. ESP-IDF drivers follow configure → create handle → enable → use → disable.
+**What confused me / open questions:** Where to start in resources.md. Answer: learn just enough for the next step (hardware path first), then code; don't try to learn everything up front.
+**Sources I used (links + sections):** MAX98357A datasheet (SD_MODE table, input thresholds); ESP-IDF I2S docs (Standard mode); Elecia White, *Making Embedded Systems* (general approach).
+**AI help used:** explanation only. No AI-generated code.
+
 ### 2026-12-10: v0.1.0, parts in and first soldering
 **What I built / did:** The v0.1.0 parts arrived (soldering kit, flux pen, two MAX98357A amps, speakers) and I soldered the header pins, my first soldering. Also started using Neovim for the project: its clangd showed fake errors in `<iostream>` because it didn't know about the ESP32 cross-compiler; the fix is clangd's `--query-driver` flag.
 **What I learned (in my own words):** clangd reads `build/compile_commands.json`, but it won't ask a cross-compiler for its system headers unless you allow it with `--query-driver`. Without that it guesses the wrong C library and `std::char_traits` falls apart. Firmware can't be "run" on the PC; running it means build, flash and monitor.
