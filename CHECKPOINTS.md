@@ -14,10 +14,10 @@
 | Field | Value |
 |---|---|
 | Current milestone | **v0.1.0**: I²S audio and chimes |
-| Next action | v0.1.0 reading list and concept check in [resources.md](docs/learning/resources.md); wait for the parts (ordered 2026-12-06), then solder the amp headers |
-| Blockers | v0.1.0 parts in transit. Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
+| Next action | Check the amp's SD_MODE pull-up, wire the MAX98357A and speaker, answer the v0.1.0 concept check, then write the `bus/` I²S TX component |
+| Blockers | None. Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | **v6.1.1** (installed with the ESP-IDF Installation Manager to `E:\Repos\esp`) |
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-10 |
 
 ---
 
@@ -42,8 +42,9 @@
 ## v0.1.0: I²S audio and chimes
 - [x] **Buy for v0.1.0** (≈ $67, ordered 2026-12-06): YIHUA 926 III soldering kit, Chip Quik CQ4LF flux pen, MAX98357A amp (2 pcs), CQRobot speakers. Use the kit's solder first; the Chip Quik SAC305 spool is optional. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Read the v0.1.0 list in [resources.md](docs/learning/resources.md) and answer its concept check
-- [ ] Parts arrived; mark them in [parts-list.md](docs/hardware/parts-list.md)
-- [ ] Solder the header pins on one MAX98357A (first soldering; see the bring-up notes in [deterrents.md](docs/hardware/deterrents.md)); check whether the board has an SD_MODE pull-up
+- [x] Parts arrived; mark them in [parts-list.md](docs/hardware/parts-list.md) (2026-12-10)
+- [x] Solder the header pins on the MAX98357A (first soldering) (2026-12-10)
+- [ ] Check whether the amp board has an SD_MODE pull-up (look for a resistor between SD and VIN, or measure the SD pin voltage with the amp powered; see the bring-up notes in [deterrents.md](docs/hardware/deterrents.md))
 - [ ] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27) and speaker. Until the v0.2.0 rails exist, power it from the DevKit's 5V/VIN pin (USB) at low volume
 - [ ] `bus/` component: I²S standard-mode TX channel
 - [ ] Melody synth (sine / soft-square + envelope) in `deterrent/audio`, with a software volume cap

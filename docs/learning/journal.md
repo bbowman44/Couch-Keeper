@@ -16,6 +16,13 @@ Step 6 of the learning loop ([../LEARNING-POLICY.md](../LEARNING-POLICY.md)): af
 
 <!-- Newest entries at the top -->
 
+### 2026-12-10: v0.1.0, parts in and first soldering
+**What I built / did:** The v0.1.0 parts arrived (soldering kit, flux pen, two MAX98357A amps, speakers) and I soldered the header pins, my first soldering. Also started using Neovim for the project: its clangd showed fake errors in `<iostream>` because it didn't know about the ESP32 cross-compiler; the fix is clangd's `--query-driver` flag.
+**What I learned (in my own words):** clangd reads `build/compile_commands.json`, but it won't ask a cross-compiler for its system headers unless you allow it with `--query-driver`. Without that it guesses the wrong C library and `std::char_traits` falls apart. Firmware can't be "run" on the PC; running it means build, flash and monitor.
+**What confused me / open questions:** Whether this amp clone has the SD_MODE pull-up resistor (without it the amp stays in shutdown).
+**Sources I used (links + sections):** clangd system headers guide (query-driver); MAX98357A datasheet (SD_MODE).
+**AI help used:** explanation and troubleshooting. No AI-generated code.
+
 ### 2026-12-07: v0.0.1, concept check and finishing the skeleton
 **What I built / did:** Answered the v0.0.1 concept questions. Pinned C++23 for the whole project, saved the 4 MB flash size into `sdkconfig.defaults` with `idf.py save-defconfig`, stopped tracking `sdkconfig`, and added `.clang-format` and `.editorconfig`. Clean build, and the boot log now says 4 MB. Decided to skip CI for now since I'm the only one working on this. Merged it as PR #10 and tagged **v0.0.1** with a GitHub Release, so the toolchain milestone is done.
 **What I learned (in my own words):** `sdkconfig` is generated and holds hundreds of values; `sdkconfig.defaults` holds only what I chose, so that's the file to commit. Menuconfig writes `sdkconfig`, and the build turns it into `build/config/sdkconfig.h`. A component is just a folder with its own `CMakeLists.txt` that becomes a library; only `main` has `app_main`. `${COMPONENT_LIB}` only exists inside a component, which is why my first C++ standard line broke CMake (and with it menuconfig). Project-wide flags go after `project()` with `idf_build_set_property`.

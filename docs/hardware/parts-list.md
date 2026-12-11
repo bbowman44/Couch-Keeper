@@ -38,11 +38,11 @@ Each line reads: **status** · **part** · where · ≈ $ · notes.
 ## Audio and soldering (v0.1.0)
 The amp's header pins need soldering, so the bench tools come with this milestone.
 
-- [x] 📦 **ORDERED** 2026-12-06 · **YIHUA 926 III 60 W soldering station kit** (helping hands, tips, lead-free solder, solder sucker, tweezers) · Amazon · 44 · For the header pins on the breakouts. Lead-free solder needs a hotter tip (~350 °C); a **flux pen** makes it much easier
-- [x] 📦 **ORDERED** 2026-12-06 · **Chip Quik CQ4LF** no-clean liquid flux pen, 10 ml · Amazon · 8 · Clean joints with lead-free solder
+- [x] 📬 **ARRIVED** 2026-12-10 · **YIHUA 926 III 60 W soldering station kit** (helping hands, tips, lead-free solder, solder sucker, tweezers) · Amazon · 44 · For the header pins on the breakouts. Lead-free solder needs a hotter tip (~350 °C); a **flux pen** makes it much easier
+- [x] 📬 **ARRIVED** 2026-12-10 · **Chip Quik CQ4LF** no-clean liquid flux pen, 10 ml · Amazon · 8 · Clean joints with lead-free solder
 - [ ] ⏸️ **LATER** (optional) · **Chip Quik SMDSWLF.031** lead-free solder wire, SAC305 (Sn96.5/Ag3.0/Cu0.5), 0.031", 2 oz spool · Amazon · — · Easiest-flowing everyday lead-free alloy; matches the Chip Quik flux pen. Iron at ~350–370 °C. Buy only if the solder in the YIHUA kit flows badly (≈ $36 with shipping)
-- [x] 📦 **ORDERED** 2026-12-06 · **MAX98357A I2S 3W Class D amp breakout, 2 pcs** (GODIYMODULES) · Amazon · 7 · I²S audio, runs from 5 V. The second one is a spare
-- [x] 📦 **ORDERED** 2026-12-06 · **CQRobot enclosed speaker 3 W 4 Ω, 70×31 mm, pair** (JST PH2.0 leads) · Amazon · 8 · Enclosed, so its sound is softer than a bare cone. Cut the JST plug off, or use a matching socket, to reach the amp's screw terminal
+- [x] 📬 **ARRIVED** 2026-12-10 · **MAX98357A I2S 3W Class D amp breakout, 2 pcs** (GODIYMODULES) · Amazon · 7 · I²S audio, runs from 5 V. The second one is a spare
+- [x] 📬 **ARRIVED** 2026-12-10 · **CQRobot enclosed speaker 3 W 4 Ω, 70×31 mm, pair** (JST PH2.0 leads) · Amazon · 8 · Enclosed, so its sound is softer than a bare cone. Cut the JST plug off, or use a matching socket, to reach the amp's screw terminal
 
 ## Power rails and debug display (v0.2.0)
 See [power.md](power.md) and [display.md](display.md). Worst case is about **1.5 A**, so the 4 A supply runs at under 40 %.
