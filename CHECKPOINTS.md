@@ -44,7 +44,7 @@
 - [ ] Read the v0.1.0 list in [resources.md](docs/learning/resources.md) and answer its concept check
 - [x] Parts arrived; mark them in [parts-list.md](docs/hardware/parts-list.md) (2026-12-10)
 - [x] Solder the header pins on the MAX98357A (first soldering) (2026-12-10)
-- [ ] Check whether the amp board has an SD_MODE pull-up (look for a resistor between SD and VIN, or measure the SD pin voltage with the amp powered; see the bring-up notes in [deterrents.md](docs/hardware/deterrents.md))
+- [x] Check whether the amp board has an SD_MODE pull-up (look for a resistor between SD and VIN, or measure the SD pin voltage with the amp powered; see the bring-up notes in [deterrents.md](docs/hardware/deterrents.md))
 - [ ] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27) and speaker. Until the v0.2.0 rails exist, power it from the DevKit's 5V/VIN pin (USB) at low volume
 - [ ] `bus/` component: I²S standard-mode TX channel
 - [ ] Melody synth (sine / soft-square + envelope) in `deterrent/audio`, with a software volume cap
