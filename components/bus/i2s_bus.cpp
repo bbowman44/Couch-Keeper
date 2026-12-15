@@ -13,6 +13,9 @@
 constexpr gpio_num_t i2s_std_bclk  =  GPIO_NUM_26;
 constexpr gpio_num_t i2s_std_ws    =  GPIO_NUM_25;
 constexpr gpio_num_t i2s_std_dout  =  GPIO_NUM_27;
+constexpr int bytes_per_second     =  32000;            // total streamed bytes per second based on std_cfg clk_cfg and slot_cfg
+constexpr int startup_duration     =  2;                // time in seconds
+constexpr int alert_duration       =  5;                // time in seconds
 
 constexpr int buff_size = 2048; //don't know what size to use but for now I am using the example size just for now
 
@@ -51,26 +54,81 @@ namespace speaker {
         ESP_ERROR_CHECK(i2s_channel_init_std_mode(tx_chan, &tx_std_cfg));
     }
 
+    void wavetable_generation(Tone_Duration Duration, int buff_size, std::vector<std::int16_t>& w_buff)
+    {
+        if(Duration == Tone_Duration::TwoSeconds)
+        {
+            for(int i = 0; i < buff_size; i+=16)
+            {
+                w_buff.push_back(0);
+                w_buff.push_back(383);
+                w_buff.push_back(707);
+                w_buff.push_back(924);
+                w_buff.push_back(1000);
+                w_buff.push_back(924);
+                w_buff.push_back(707);
+                w_buff.push_back(383);
+                w_buff.push_back(0);
+                w_buff.push_back(-383);
+                w_buff.push_back(-707);
+                w_buff.push_back(-924);
+                w_buff.push_back(-1000);
+                w_buff.push_back(-924);
+                w_buff.push_back(-707);
+                w_buff.push_back(-383);
+            }
+        }
+        if(Duration == Tone_Duration::FiveSeconds)                  //Yes I know this is very naive but I don't want to have to write an entire waveform table generation code algorithm or find one somewhere.
+        {                                                           //I am just going to use these two, two seconds for 1000hz and five seconds for 500hz. I don't need anything fancy but if things become
+            for(int i = 0; i < buff_size; i+=32)
+            {
+                w_buff.push_back(0);
+                w_buff.push_back(195);
+                w_buff.push_back(383);
+                w_buff.push_back(556);
+                w_buff.push_back(707);
+                w_buff.push_back(831);
+                w_buff.push_back(924);
+                w_buff.push_back(981);
+                w_buff.push_back(1000);
+                w_buff.push_back(981);
+                w_buff.push_back(924);
+                w_buff.push_back(831);
+                w_buff.push_back(707);
+                w_buff.push_back(556);
+                w_buff.push_back(383);
+                w_buff.push_back(195);
+                w_buff.push_back(0);
+                w_buff.push_back(-195);
+                w_buff.push_back(-383);
+                w_buff.push_back(-556);
+                w_buff.push_back(-707);
+                w_buff.push_back(-831);
+                w_buff.push_back(-924);
+                w_buff.push_back(-981);
+                w_buff.push_back(-1000);
+                w_buff.push_back(-981);
+                w_buff.push_back(-924);
+                w_buff.push_back(-831);
+                w_buff.push_back(-707);
+                w_buff.push_back(-556);
+                w_buff.push_back(-383);
+                w_buff.push_back(-195);
+            }
+        }
+    }
+
+    //create a method here to calulate the seconds you need for the buffer to loop over
+
     //create the actual bulk of the work where we will call the create the buffer, preload it, and enable, and finally write to the channel we just made.
     void i2s_speaker_write(void *args)
     {
         //create the buffer and sounds wave we are going to use.
-        std::vector<std::uint8_t> w_buff;
+        std::vector<std::int16_t> w_buff;
         w_buff.reserve(buff_size); //going ahead and allocating the vector size instead of having it dynamically allocate everytime we are inserting
 
-        //assign some buffer values
-        for(int i = 0; i < buff_size; i+=8)
-        {
-            w_buff.push_back(0x12);  
-            w_buff.push_back(0x34);
-            w_buff.push_back(0x56);
-            w_buff.push_back(0x78);
-            w_buff.push_back(0x9A);
-            w_buff.push_back(0xBC);
-            w_buff.push_back(0xDE);
-            w_buff.push_back(0xF0);
-        }
-
+        //assign some buffer values depending on the time given
+        wavetable_generation(Tone_Duration::FiveSeconds, buff_size, w_buff);//TODO be sure to change this enum with the needed value when this is called instead of hard passing the enum of the one I want
         size_t w_bytes = buff_size;
 
         //Even though this is optional I am choosing to preload the data beforehand since the tone will be the same regardless.
@@ -82,16 +140,19 @@ namespace speaker {
 
         //Here we are enabling the TX channel first before we write the i2s data to the sensor.
         ESP_ERROR_CHECK(i2s_channel_enable(tx_chan));
+        int bytes_sent = 0;
         //for now we use the super loop but in the future we will have a queue and/or wait condition that checks if something has happened
         //if something happened then we will free the loop then execute on the proper functionality of it.
-        while (true) {
+        while (true/*bytes_sent < (bytes_per_second * startup_duration)*/) {
             if (i2s_channel_write(tx_chan, w_buff.data(), buff_size, &w_bytes, 1000) == ESP_OK) {
-                std::cout << "Write Task: i2s write " << w_bytes << " bytes\n";
+                bytes_sent += buff_size;
+                std::cout << "Write Task: i2s total write of " << bytes_sent << " bytes\n";
             } else {
                 std::cout << "Write Task: i2s write failed\n";
             }
-            vTaskDelay(pdMS_TO_TICKS(200)); //this waits 200ms to make the noise again
+            //vTaskDelay(pdMS_TO_TICKS(200)); //this waits 200ms to make the noise again, can remove if tone is persistent after loop iteration change
         }
+        i2s_channel_disable(tx_chan);
         vTaskDelete(nullptr);
     }
 }
