@@ -13,8 +13,8 @@ Couch-Keeper is how the owner moves toward an embedded/IoT career. AI assistants
   - give generic examples and pseudocode;
   - review the owner's code;
   - plan the work.
-- AI-generated code is allowed **only** when the owner explicitly opts in, in their own words, for a named scope. It must then be disclosed with an `AI-Generated: <scope>` commit trailer.
-- Every step follows the learning loop (read → explain back → design → implement → review → reflect) with a hint ladder.
+- AI-generated code is allowed **only** when the owner explicitly opts in, in their own words, for a named scope. (Until 2026-12-20 it was also labelled with an `AI-Generated:` commit trailer; the owner dropped that rule.)
+- Every step follows the learning loop (read → design → implement → review → reflect) with a hint ladder; the explain-back step was dropped on 2026-12-20.
 - Rules live in [docs/LEARNING-POLICY.md](../LEARNING-POLICY.md). The instruction files that point there are `CLAUDE.md`, `AGENTS.md` and `.github/copilot-instructions.md`.
 
 ## Consequences

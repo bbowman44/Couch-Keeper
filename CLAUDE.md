@@ -26,8 +26,8 @@ Every technical answer cites sources (link + section). If you can't cite somethi
 
 ## Conventions
 - **Branches:** `feat/…`, `fix/…`, `docs/…`, `ci/…`, `chore/…`. Never commit straight to `main`.
-- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/). Opted-in AI code needs the `AI-Generated: <scope>` trailer.
-- **No AI attribution lines:** don't add `Co-Authored-By:` trailers for an AI, or "Generated with …" footers, to commits or PR descriptions. The owner doesn't want AI tools listed as contributors. (The `AI-Generated:` trailer above is still required when it applies.)
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/).
+- **No AI labels anywhere:** no `AI-Generated:`/`AI-Assisted:` trailers, `Co-Authored-By:` lines for an AI, or "Generated with …" footers in commits, PR descriptions or PR comments, and don't remind the owner to add them.
 - **Ask before** committing, pushing, or opening PRs, unless the owner already asked for it.
 - **Never commit secrets** (Wi-Fi, MQTT credentials). They belong in git-ignored `sdkconfig.secrets` / NVS.
 - **What you may write without an opt-in:** planning and learning docs (`PLANNING.md`, `CHECKPOINTS.md`, `docs/**/*.md`).
@@ -37,5 +37,5 @@ Every technical answer cites sources (link + section). If you can't cite somethi
 - **Dog welfare rules are mandatory:** no continuous or harsh/ultrasonic sound, capped deter rounds, rate limit, cooldown, nothing active on the collar. See `docs/sound-design.md`.
 
 ## Before ending a session
-- Tick the finished items in `CHECKPOINTS.md` (with date, branch, PR, SHA), update **Current status**, and add a row to the **Session log**, including what kind of AI help was used.
+- Tick the finished items in `CHECKPOINTS.md` (with date, branch, PR, SHA), update **Current status**, and add a row to the **Session log**.
 - When a milestone is done, write its `docs/learning/journal.md` entry: a brief, plain summary of the whole milestone (or the owner's dictated words). The owner reviews it.
