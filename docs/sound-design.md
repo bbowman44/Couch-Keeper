@@ -12,12 +12,12 @@ The sounds should be **sudden enough to interrupt** the behaviour and **mild eno
 6. **Training:** pair the device with rewards on his own bed. The device interrupts; training teaches.
 7. Review the event history weekly. If events don't drop over time, change the approach rather than escalating it.
 
-## Implementation
-- Melodies are data: `struct Note { uint16_t hz; uint16_t ms; };` with `0 Hz` meaning a rest.
-- Synthesis: a sine or soft-square oscillator with a ~10 ms attack and ~30 ms release envelope, written into I²S DMA buffers (16 kHz, 16-bit mono).
-- Later: optional WAV clips stored in a LittleFS partition.
+## Implementation (decided 2026-12-15)
+- **Pure sine tones** from a wave table holding a whole number of cycles, written into I²S DMA buffers (16 kHz, 16-bit mono). Two tones for now: **1000 Hz for 2 s** and **500 Hz for 5 s** (the 5 s tone is a bench test; rule 1 still applies on the dog).
+- The software volume cap is the tone amplitude: 1000 of 32767.
+- **Optional later:** a ~10 ms attack and ~30 ms release fade (required by rule 2 before use on the dog); embedded raw PCM clips (`EMBED_FILES`) for a jingle; more sounds from the catalogue below.
 
-## Catalogue (first draft; tune by ear in v0.1.0)
+## Catalogue (optional; not used in v0.1.0)
 | Sound | When | Sketch |
 |---|---|---|
 | **Arm** | Armed | C6 → G6, 120 ms each (rising) |

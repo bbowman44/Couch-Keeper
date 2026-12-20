@@ -14,7 +14,7 @@ This file is the overview. Each subsystem's details live in one place, linked fr
 | [docs/learning/journal.md](docs/learning/journal.md) | The owner's learning journal |
 | [docs/hardware/parts-list.md](docs/hardware/parts-list.md) | Parts checklist (have / in cart / ordered) |
 | [docs/hardware/](docs/hardware/) | Radar, BLE tag, deterrents, display, power budget |
-| [docs/sound-design.md](docs/sound-design.md) | Chime catalogue and **dog-welfare rules** |
+| [docs/sound-design.md](docs/sound-design.md) | Tones, optional chime catalogue and **dog-welfare rules** |
 | [docs/couch-layout.md](docs/couch-layout.md) | Couch zones and mounting positions |
 | [docs/adr/](docs/adr/) | Why each major decision was made |
 
@@ -104,7 +104,7 @@ At most ~6 deter events per hour, then notifications only. Every transition is p
 | Gentle chimes | MAX98357A I²S amplifier + enclosed 3 W 4 Ω speaker | I²S |
 | Vibration rattle | DRV2605L haptic driver + ERM coin motor pressed against the enclosure wall | I²C |
 
-Chimes are synthesized from note data into I²S DMA buffers, with a software volume cap. Details: [deterrents.md](docs/hardware/deterrents.md) · [sound-design.md](docs/sound-design.md)
+Sounds are pure sine tones written into I²S DMA buffers, with a software volume cap; jingles (embedded PCM clips) are optional later. Details: [deterrents.md](docs/hardware/deterrents.md) · [sound-design.md](docs/sound-design.md)
 
 ## 8. Debug display
 
@@ -211,7 +211,7 @@ Each milestone starts with its reading list and ends with a journal entry and a 
 |---|---|---|
 | Step 0 | Planning documents | Git and PR workflow |
 | v0.0.1 | ESP-IDF installed, `blink` flashed, project skeleton, formatting (CI deferred to v1.0.0) | Toolchain, flashing, build system |
-| v0.1.0 | I²S audio: melody synth and chime catalogue | I²S, DMA, first FreeRTOS task |
+| v0.1.0 | I²S audio: pure tones from a FreeRTOS task; command queue created | I²S, DMA, first FreeRTOS task |
 | v0.2.0 | Power rails, INA219, SH1122 debug display, freeze commands, telemetry snapshot | Power design, SPI, I²C, display drivers |
 | v0.3.0 | DRV2605L haptics and the deterrent manager | I²C drivers, actuators |
 | v0.4.0 | LD2450 frame parser, couch zones, zone latch, calibration | UART protocols, binary parsing, geometry |
