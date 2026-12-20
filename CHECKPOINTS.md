@@ -14,7 +14,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | **v0.1.0**: I²S audio tones |
-| Next action | v0.1.0 journal entry and tag, then start v0.2.0 (power rail, buttons, OLED) |
+| Next action | Tag `v0.1.0`, then start v0.2.0 (power rail, buttons, OLED) |
 | Blockers | None. Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | **v6.1.1** (installed with the ESP-IDF Installation Manager to `E:\Repos\esp`) |
 | Last updated | 2026-12-20 |
@@ -47,7 +47,7 @@
 - [x] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27) and speaker, powered from the DevKit's 5V/VIN pin (USB) until the v0.2.0 rail exists (2026-12-14, first sound played)
 - [x] `bus/` component: I²S standard-mode TX channel: 16 kHz, 16-bit mono, Philips; plays a 1000 Hz tone for 2 s and a 500 Hz tone for 5 s, then disables the channel (2026-12-15, `feature/i2c-audio`, PR #15, 2137deb)
 - [x] Command queue created in `app_main` (length 10, error logged on failure) (2026-12-19, PR #15, 2137deb)
-- [ ] Journal entry for v0.1.0 (Claude writes the summary)
+- [x] Journal entry for v0.1.0 (2026-12-20)
 - [ ] Tag `v0.1.0`
 
 ## v0.2.0: Power rail, buttons and display
@@ -112,4 +112,4 @@ Extra features, done only if wanted. Each gets its own checklist when started.
 | 2026-12-06 | Claude Code (Opus 5.5) | v0.0.1 toolchain: ESP-IDF v6.1.1 installed, CP2102 identified, hello_world and blink run on the board; Kconfig/menuconfig, build flow (CMake → Ninja → esptool) and VS Code flash method explained. AI help: explanations and doc pointers only, no project code | Owner writes the project skeleton |
 | 2026-12-07 | Claude Code (Opus 5.5) | v0.0.1 concept check reviewed; skeleton finished (C++23 pin, `sdkconfig.defaults`, `sdkconfig` ignored); `.clang-format` and `.editorconfig`; CI deferred to v1.0.0; journal entries and CHANGELOG started. AI help: explanations, review, and opted-in config (C++23 line, `.clang-format`, `.editorconfig`, `.gitignore` line) | Merge the skeleton PR, PR/issue templates, tag v0.0.1 |
 | 2026-12-10 – 12-15 | Claude Code (Opus 5.5) | v0.1.0 bring-up: amp soldered and wired; `bus/` component (CMake, namespace, includes) built; I²S TX channel plays a 1000 Hz 2 s and a 500 Hz 5 s tone, then disables. Decided: pure tones only, melody synth, chime catalogue and synth unit test dropped; fades and PCM clips optional. AI help: explanations, doc pointers and reviews; opted-in AI wave-table values (1000 Hz, 500 Hz, 80 Hz test) | v0.1.0 concept check, journal, tag |
-| 2026-12-16 – 12-20 | Claude Code (Opus 5.5) | v0.1.0 finished in code (PR #15): queue created, ESP_LOGE and include reviews. Checklist simplified: no concept checks or explain-back items, Claude writes journal summaries, v0.2.0–v0.5.0 cut to the essentials, v0.6.0 is the finished product, later milestones optional; INA219, knob and LEDs dropped. AI help: explanations, reviews, docs; opted-in 500 Hz table at 10% amplitude (uncommitted) | v0.1.0 journal + tag, then v0.2.0 |
+| 2026-12-16 – 12-20 | Claude Code (Opus 5.5) | v0.1.0 finished in code (PR #15): queue created, ESP_LOGE and include reviews. Checklist simplified: no concept checks or explain-back items, Claude writes journal summaries, v0.2.0–v0.5.0 cut to the essentials, v0.6.0 is the finished product, later milestones optional; INA219, knob and LEDs dropped. | v0.1.0 journal + tag, then v0.2.0 |
