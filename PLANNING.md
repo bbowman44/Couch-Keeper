@@ -63,13 +63,11 @@ Details: [mmwave-radar.md](docs/hardware/mmwave-radar.md) · [ble-tag.md](docs/h
  ZoneRadarSource (LD2450, UART2) ────┴──► PresenceEvent queue ──► Aggregator ──► Detector FSM
                                                                   (FUSION | BLE_ONLY |   │
                                                                    RADAR_ONLY | ANY)     │
- Commands: arm button · serial console · ESP-NOW remote · MQTT ─► command queue ───────►│
- Inputs: warning-delay knob (ADC) · status LED ────────────────────────────────────────►│
+ Commands: arm button · freeze button (later: remote, MQTT) ──────► command queue ───────►│
                                                                                        ▼
        Deterrent manager ──► Audio (I²S, MAX98357A) · Haptic (I²C, DRV2605L)
        Net: Wi-Fi + MQTT (events and state out, commands in) · SNTP
        Telemetry snapshot ──► Display task (SPI, SH1122 OLED)
-       Power monitor (I²C, INA219 on the 5 V rail) ──► telemetry snapshot
 ```
 
 - **Commands** (arm/disarm, freeze, next page) carry their source and go through one queue, so adding the remote or the phone doesn't change the detector.
@@ -81,10 +79,10 @@ Details: [mmwave-radar.md](docs/hardware/mmwave-radar.md) · [ble-tag.md](docs/h
 
 | State | Behaviour | Exits |
 |---|---|---|
-| `DISARMED` | Idle, LED off | Arm command → `ARMED_IDLE` (arm chime) |
-| `ARMED_IDLE` | Watching, LED on | Fused presence → `SUSPECT` |
+| `DISARMED` | Idle; OLED shows DISARMED | Arm command → `ARMED_IDLE` (arm chime) |
+| `ARMED_IDLE` | Watching; OLED shows ARMED | Fused presence → `SUSPECT` |
 | `SUSPECT` | ~1.5 s dwell ignores brief passes | Presence gone → `ARMED_IDLE`; dwell met → `WARNING` |
-| `WARNING` | Soft chime blip and a gentle haptic pulse every ~1.5 s, for the knob-set delay | Dog leaves / tag away → `ARMED_IDLE` (all-clear tick); disarm → `DISARMED`; delay expires → `DETER` |
+| `WARNING` | Soft chime blip and a gentle haptic pulse every ~1.5 s, for the configured warning delay (Kconfig) | Dog leaves / tag away → `ARMED_IDLE` (all-clear tick); disarm → `DISARMED`; delay expires → `DETER` |
 | `DETER` | Round: chime (~1.5 s) → haptic rattle (~0.5 s) → 3 s pause; max 3 rounds | Presence ends or max rounds → `COOLDOWN`; disarm → `DISARMED` |
 | `COOLDOWN` | ~30 s quiet | → `ARMED_IDLE` |
 
@@ -93,8 +91,8 @@ At most ~6 deter events per hour, then notifications only. Every transition is p
 ## 6. Controls
 
 - **Arm button** (GPIO 4, momentary): toggles armed/disarmed; the state is stored in NVS. Pressing it during `WARNING` or `DETER` disarms immediately. A latching switch was rejected because it could disagree with the phone ([ADR 0002](docs/adr/0002-arm-control.md)).
-- **Status LED:** external on GPIO 19, mirrored on the onboard LED (GPIO 2).
-- **Warning-delay knob:** 10 kΩ linear pot on GPIO 34 (ADC1; ADC2 is unusable with Wi-Fi on). Read with the `esp_adc` oneshot driver and mapped to 8 detents (3, 5, 8, 10, 15, 20, 25, 30 s) with hysteresis. A step change plays N soft ticks.
+- **Freeze button** (GPIO 39): press to freeze the display, press again to unfreeze.
+- **Armed state** is shown on the OLED; there is no status LED. The **warning delay** is a firmware setting (Kconfig); there is no knob (decided 2026-12-20).
 - **Later:** arm/disarm from the phone and an optional bedtime auto-arm schedule (SNTP).
 
 ## 7. Deterrents
@@ -108,7 +106,7 @@ Sounds are pure sine tones written into I²S DMA buffers, with a software volume
 
 ## 8. Debug display
 
-A 2.08" 256×64 SH1122 OLED over SPI shows live values for tuning: an overview page plus BLE, Radar, Detector, Power and Network/Remote pages (8 lines × 42 characters). **Freeze** and **next page** are commands from a local button (GPIO 39, removed once the remote works), the serial console, the ESP-NOW remote, or MQTT. The display dims after 30 s and turns off when armed at night. Details: [display.md](docs/hardware/display.md) · [ADR 0004](docs/adr/0004-debug-display-and-power-monitoring.md)
+A 2.08" 256×64 SH1122 OLED over SPI is a permanent data readout and debug screen (8 lines × 42 characters): armed state, tone data, radar and BLE values, and what the code is doing. The **freeze button** (GPIO 39) holds the screen still; a second press releases it. Details: [display.md](docs/hardware/display.md) · [ADR 0004](docs/adr/0004-debug-display-and-power-monitoring.md)
 
 ## 9. ESP-NOW remote
 
@@ -152,15 +150,13 @@ Decided when v0.8.0 starts. Current plan: a Raspberry Pi 4 (4 GB, ~3 W idle) run
 
 | Function | Pins | Notes |
 |---|---|---|
-| I²C bus 0: INA219 (0x40), DRV2605L (0x5A) | SDA 21, SCL 22 | 400 kHz |
+| I²C bus 0: DRV2605L (0x5A) | SDA 21, SCL 22 | 400 kHz |
 | I²S to MAX98357A | BCLK 26, LRC 25, DIN 27 | I2S0 |
 | SPI (VSPI) to OLED | SCLK 18, MOSI 23, CS 5, D/C 14, RST 13 | Write-only; 10 MHz to start |
 | UART2 to LD2450 | RX 16 (← radar TX), TX 17 (→ radar RX) | 256000 baud 8N1 |
-| Warning-delay knob | 34 | ADC1_CH6 |
 | Arm button | 4 | Internal pull-up, active LOW |
-| Freeze/page button | 39 | Input-only: external 10 kΩ pull-up; removed in v0.7.0 |
-| Status LED (external / onboard) | 19 / 2 | 330 Ω series resistor |
-| Spare | 32, 33, 35, 36, 15 | 32/33 can form a second I²C bus |
+| Freeze button | 39 | Input-only: external 10 kΩ pull-up; press toggles freeze |
+| Spare | 19, 32, 33, 34, 35, 36, 15 | 32/33 can form a second I²C bus |
 | Avoid | 0, 12, 6–11 | Strapping and flash pins; 2, 5 and 15 are strapping pins that are safe as used |
 
 UART0 is the USB console. With several boards on one I²C bus, check the combined pull-up value and remove extras if it falls below ~2 kΩ.
@@ -179,10 +175,10 @@ Couch-Keeper/
     detector/     state machine and zone latch (pure)
     command/      command type and queue
     deterrent/    Deterrent interface and manager; audio, haptic
-    ui/           buttons, LEDs, knob
+    ui/           buttons
     telemetry/    shared snapshot of live values
     display/      SH1122 driver, font, pages
-    power/        INA219 driver, brown-out and reset-reason tracking
+    power/        brown-out and reset-reason logging
     storage/      NVS settings
     espnow_link/  ESP-NOW receiver → command queue
     net/          Wi-Fi, MQTT, SNTP, schedule
@@ -192,7 +188,7 @@ Couch-Keeper/
   docs/  .github/
 ```
 
-- We write our own small drivers for the LD2450, DRV2605L, INA219 and SH1122 to learn UART, I²C and SPI. The ESP Component Registry is checked first, and the choice is recorded in an ADR.
+- We write our own small drivers for the LD2450, DRV2605L and SH1122 to learn UART, I²C and SPI. The ESP Component Registry is checked first, and the choice is recorded in an ADR.
 - The task watchdog stays on. A custom partition table is needed once Wi-Fi, NimBLE, MQTT/TLS, OTA and audio are all in.
 
 ## 15. Git workflow and CI
@@ -205,22 +201,19 @@ Couch-Keeper/
 
 ## 16. Roadmap
 
-Each milestone starts with its reading list and ends with a journal entry and a tag. Progress is tracked in [CHECKPOINTS.md](CHECKPOINTS.md).
+Each milestone has a reading list in [resources.md](docs/learning/resources.md) and ends with a journal entry (written by Claude) and a tag. **v0.6.0 is the finished product**; everything after it is optional. Progress is tracked in [CHECKPOINTS.md](CHECKPOINTS.md).
 
 | Version | Milestone | Main skills |
 |---|---|---|
 | Step 0 | Planning documents | Git and PR workflow |
 | v0.0.1 | ESP-IDF installed, `blink` flashed, project skeleton, formatting (CI deferred to v1.0.0) | Toolchain, flashing, build system |
 | v0.1.0 | I²S audio: pure tones from a FreeRTOS task; command queue created | I²S, DMA, first FreeRTOS task |
-| v0.2.0 | Power rails, INA219, SH1122 debug display, freeze commands, telemetry snapshot | Power design, SPI, I²C, display drivers |
-| v0.3.0 | DRV2605L haptics and the deterrent manager | I²C drivers, actuators |
-| v0.4.0 | LD2450 frame parser, couch zones, zone latch, calibration | UART protocols, binary parsing, geometry |
-| v0.5.0 | BLE tag: NimBLE scan, RSSI filter, calibration | BLE, signal processing |
-| v0.6.0 | Aggregator, detector FSM, command queue, arm button, LED, knob, NVS (**basics complete**) | State machines, ADC, NVS, unit testing |
-| v0.7.0 | ESP-NOW remote; freeze button removed | Wireless protocols, a second app, message design |
-| v0.8.0 | Broker host, Wi-Fi and MQTT, ESP-NOW on the Wi-Fi channel | Networking, MQTT, radio coexistence |
-| v0.9.0 | Android dashboard, SNTP, bedtime schedule, event history, enclosure | End-to-end IoT |
-| v1.0.0 | OTA, provisioning, MQTT TLS, watchdog review, final enclosure, demo | Production hardening |
+| v0.2.0 | 5 V and 3.3 V rails, SH1122 data readout, freeze and arm buttons, button commands on the queue | Power, SPI, GPIO input, queues |
+| v0.3.0 | DRV2605L haptics: one timed vibration | I²C drivers, actuators |
+| v0.4.0 | LD2450 frames, couch zone, calibration, presence on the queue | UART protocols, binary parsing |
+| v0.5.0 | BLE tag: NimBLE scan about every 30 s, tag nearby on the queue | BLE |
+| v0.6.0 | **Finished product:** detector, welfare rules, Kconfig settings, final OLED readout, enclosure, week-long test | State machines, NVS, integration |
+| Optional | ESP-NOW remote · broker and MQTT · Android phone · OTA, provisioning, TLS, CI · INA219 power monitor | Wireless, networking, end-to-end IoT |
 
 ## 17. Risks
 
@@ -233,7 +226,7 @@ Each milestone starts with its reading list and ends with a journal entry and a 
 | Zone latch stuck "occupied" | Release on tag away and on a safety timeout; latch state on the display |
 | Wi-Fi and BLE share the radio | Coexistence enabled, scan-window tuning, longer RSSI window |
 | ESP-NOW and Wi-Fi on different channels | Remote follows the router's channel; tested in v0.8.0 |
-| Amp or motor peaks brown out the ESP32 | Separate rails, decoupling, sequential actuators, INA219 monitoring, brown-out logging |
+| Amp or motor peaks brown out the ESP32 | Separate rails, decoupling, sequential actuators, brown-out and reset-reason logging (INA219 owned as an optional diagnostic) |
 | OLED burn-in or light at night | Dims after 30 s, off when armed at night |
 | Dog habituates to the deterrent | Vary chimes, short rounds, pair with training, review event history |
 | Flash space on the 4 MB module | Custom partition table, NimBLE, size reports in CI |

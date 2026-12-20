@@ -1,5 +1,7 @@
 # ADR 0004: Debug display, freeze button and power monitoring
 
+> **Update 2026-12-20:** the INA219 power monitor was dropped from the plan (owned, kept as an optional diagnostic if unexplained resets show up). The OLED stays as a permanent data readout with a freeze button; the display pages, dimming and serial-console commands were dropped. See [CHECKPOINTS.md](../../CHECKPOINTS.md).
+
 - **Status:** Accepted. Parts and the freeze button updated by [ADR 0007](0007-minimal-hardware-set.md) and [ADR 0008](0008-esp-now-remote.md)
 - **Date:** 2026-12-03
 

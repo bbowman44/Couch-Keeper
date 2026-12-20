@@ -1,5 +1,7 @@
 # Power Architecture and Budget
 
+> **Update 2026-12-20:** the INA219 was dropped from the plan (owned; optional diagnostic). Rows below that mention it are kept for reference. Brown-outs are caught by the ESP32's brown-out detector and the reset reason logged at boot.
+
 Goal: every part gets clean power, and **the ESP32 never becomes the bottleneck**: no overloaded onboard regulator, no GPIO used as a power source, and no brown-outs when the amp or motor kicks in.
 
 ## Rails

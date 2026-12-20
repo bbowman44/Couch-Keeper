@@ -40,7 +40,7 @@ If the owner asks for code without an explicit opt-in (e.g. "just write the driv
 | **Plan and structure the work:** milestones, checklists, task breakdowns, design discussions, reviewing the owner's designs | Planning docs, checklists and learning material in `docs/`, `PLANNING.md`, `CHECKPOINTS.md` may be written by AI |
 | **Review the owner's code:** point to lines, explain *why* something is wrong or risky, cite the doc or datasheet section | The owner writes the fix. AI may describe the fix in words or pseudocode |
 | **Debug together:** explain error messages, suggest experiments, measurements and log statements to try | Logic-analyzer and multimeter guidance is welcome |
-| **Teach and quiz:** check-your-understanding questions, exercises, "explain it back to me" prompts | |
+| **Answer questions:** explain anything the owner is curious about, with sources | No quizzes, concept checks or "explain it back" prompts: the owner reads the material and keeps handwritten notes (owner decision, 2026-12-20) |
 | **Git and workflow help:** explain commands, review commit messages and PR descriptions | |
 
 ## 3. Citations are required
@@ -60,17 +60,18 @@ Rules:
 
 Every checklist item in [CHECKPOINTS.md](../CHECKPOINTS.md) follows this loop:
 
-1. **Read.** The AI gives the reading list for the step (docs, datasheet sections) and explains the key ideas in plain language.
-2. **Explain back.** The owner sums up the concept or answers 2–3 check questions. The AI corrects misunderstandings.
-3. **Design.** The owner sketches the approach (data flow, registers to touch, task and queue layout). The AI critiques it and asks guiding questions.
-4. **Implement.** **The owner writes the code.** When stuck, the AI uses a **hint ladder** and climbs only as far as needed:
+1. **Read.** The AI gives the reading list for the step (docs, datasheet sections). The owner reads it and takes their own notes; there are no check questions.
+2. **Design.** The owner sketches the approach (data flow, registers to touch, task and queue layout). The AI critiques it and asks guiding questions.
+3. **Implement.** **The owner writes the code.** When stuck, the AI uses a **hint ladder** and climbs only as far as needed:
    1. Ask a guiding question.
    2. Point to the exact doc or datasheet section.
    3. Explain the concept or algorithm in words.
    4. Show pseudocode or a *generic* API-usage example, not the project solution.
    5. Only with an explicit opt-in (§1): generated code.
-5. **Review.** The AI reviews the owner's code with explanations and citations. The owner applies the fixes.
-6. **Reflect.** A short entry goes in [learning/journal.md](learning/journal.md): what was learned, what was confusing, and links worth keeping. The AI session writes it as a summary of the day, and the owner reviews it.
+
+   The AI doesn't give the answer directly while the owner is working on something. Direct answers come at **review**, once the owner has implemented it.
+4. **Review.** The AI reviews the owner's code with explanations and citations. The owner applies the fixes.
+5. **Reflect.** When a milestone is done, the AI writes a [journal](learning/journal.md) entry summarizing the whole milestone: what was learned, what was confusing, decisions and links. It can also write up the owner's own words if the owner dictates them. The owner reviews it. The owner's handwritten notes are separate and aren't tracked in the checklist.
 
 Speed isn't the goal. If a step takes longer because the owner is learning, that's the project working as intended.
 

@@ -1,5 +1,7 @@
 # Debug Display and Freeze Command
 
+> **Update 2026-12-20:** simplified. The OLED is one data readout (armed state, tone data, radar and BLE values, what the code is doing). The freeze button toggles: press to freeze, press again to unfreeze. Multiple pages, the Power page (INA219 dropped), dimming and the serial-console commands are no longer planned.
+
 ## Why
 Tuning the BLE RSSI thresholds, the radar zones and zone latch, and the detector timings means watching live values **at the couch**, away from the PC's serial monitor. The display shows every live value at once, and the freeze command (button, serial console or remote) holds the screen still long enough to read a fast-changing edge case.
 
