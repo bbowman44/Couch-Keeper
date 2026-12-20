@@ -83,37 +83,37 @@ namespace speaker {
             for(int i = 0; i < buff_size; i+=32)
             {
                 w_buff.push_back(0);
-                w_buff.push_back(195);
-                w_buff.push_back(383);
-                w_buff.push_back(556);
-                w_buff.push_back(707);
-                w_buff.push_back(831);
-                w_buff.push_back(924);
-                w_buff.push_back(981);
-                w_buff.push_back(1000);
-                w_buff.push_back(981);
-                w_buff.push_back(924);
-                w_buff.push_back(831);
-                w_buff.push_back(707);
-                w_buff.push_back(556);
-                w_buff.push_back(383);
-                w_buff.push_back(195);
+                w_buff.push_back(639);
+                w_buff.push_back(1254);
+                w_buff.push_back(1821);
+                w_buff.push_back(2317);
+                w_buff.push_back(2725);
+                w_buff.push_back(3028);
+                w_buff.push_back(3214);
+                w_buff.push_back(3277);
+                w_buff.push_back(3214);
+                w_buff.push_back(3028);
+                w_buff.push_back(2725);
+                w_buff.push_back(2317);
+                w_buff.push_back(1821);
+                w_buff.push_back(1254);
+                w_buff.push_back(639);
                 w_buff.push_back(0);
-                w_buff.push_back(-195);
-                w_buff.push_back(-383);
-                w_buff.push_back(-556);
-                w_buff.push_back(-707);
-                w_buff.push_back(-831);
-                w_buff.push_back(-924);
-                w_buff.push_back(-981);
-                w_buff.push_back(-1000);
-                w_buff.push_back(-981);
-                w_buff.push_back(-924);
-                w_buff.push_back(-831);
-                w_buff.push_back(-707);
-                w_buff.push_back(-556);
-                w_buff.push_back(-383);
-                w_buff.push_back(-195);
+                w_buff.push_back(-639);
+                w_buff.push_back(-1254);
+                w_buff.push_back(-1821);
+                w_buff.push_back(-2317);
+                w_buff.push_back(-2725);
+                w_buff.push_back(-3028);
+                w_buff.push_back(-3214);
+                w_buff.push_back(-3277);
+                w_buff.push_back(-3214);
+                w_buff.push_back(-3028);
+                w_buff.push_back(-2725);
+                w_buff.push_back(-2317);
+                w_buff.push_back(-1821);
+                w_buff.push_back(-1254);
+                w_buff.push_back(-639);
             }
         }
     }
@@ -143,7 +143,7 @@ namespace speaker {
         int bytes_sent = 0;
         //for now we use the super loop but in the future we will have a queue and/or wait condition that checks if something has happened
         //if something happened then we will free the loop then execute on the proper functionality of it.
-        while (bytes_sent < (bytes_per_second * startup_duration)) {
+        while (bytes_sent < (bytes_per_second * alert_duration)) { //TODO be sure to change this here to be variable depending on the seconds
             if (i2s_channel_write(tx_chan, w_buff.data(), buff_size, &w_bytes, 1000) == ESP_OK) {
                 bytes_sent += buff_size;
                 std::cout << "Write Task: i2s total write of " << bytes_sent << " bytes\n";
