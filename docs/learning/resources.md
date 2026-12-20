@@ -48,17 +48,6 @@ Pick **v6.1** in the ESP-IDF docs' version selector.
 - **Components:** [Build System → Component CMakeLists Files](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/build-system.html#component-cmakelists-files) and `idf.py create-component` for the first `bus/` and `deterrent/` components
 - **Host unit tests:** [Running Applications on Host](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/host-apps.html) (the Linux target; on Windows this needs WSL, so decide the approach when you reach that item)
 
-### v0.1.0 concept check
-Answer these in your own words before or while you write the code:
-1. What does each of the three I²S lines (BCLK, LRC/WS, DIN) carry, and how does the bit clock rate follow from the sample rate, bit depth and number of channels?
-2. What is DMA, and why does the I2S driver use DMA buffers instead of the CPU writing each sample?
-3. How does the MAX98357A's SD_MODE pin choose left, right or mixed audio, and what happens if it's left floating on a board with no pull-up resistor?
-4. What does the GAIN pin set, and why start with a low gain for a dog-welfare device?
-5. Why is 16 kHz enough for chimes? What's the highest frequency it can reproduce?
-6. How does a phase accumulator produce a tone of a given frequency from a sine table?
-7. What is an envelope (attack/decay), and why does a note without one click?
-8. Why does audio run in its own FreeRTOS task fed by a queue, instead of being called directly from the code that decides to play a chime?
-
 ## v0.2.0: Power rails and debug display
 - **Power design basics:** linear regulators vs buck converters and why the AMS1117 heats up (search "LDO power dissipation (Vin − Vout) × I"); decoupling and bulk capacitors
 - AMS1117 datasheet (Advanced Monolithic Systems): dropout voltage, output capacitor for stability, thermal resistance

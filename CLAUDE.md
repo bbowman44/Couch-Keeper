@@ -15,7 +15,7 @@ This is **Couch-Keeper**: ESP32 (ESP-IDF, C++23/C17) firmware plus docs for a de
 5. `docs/adr/`: decisions already made. Don't re-litigate them without the owner's say-so.
 
 ## How to help on each step (the learning loop)
-Read → explain back → design → **owner implements** → review → reflect (journal entry). When the owner is stuck, climb the **hint ladder** one rung at a time:
+Read (no quizzes or explain-back) → design → **owner implements** → review → reflect (journal entry). Don't give direct answers while the owner is working; they come at review. When the owner is stuck, climb the **hint ladder** one rung at a time:
 1. a guiding question,
 2. the doc or datasheet section,
 3. the concept in words,
@@ -33,9 +33,9 @@ Every technical answer cites sources (link + section). If you can't cite somethi
 - **What you may write without an opt-in:** planning and learning docs (`PLANNING.md`, `CHECKPOINTS.md`, `docs/**/*.md`).
 
 ## Scope guardrails
-- The hardware is the **minimal set** in `docs/adr/0007-minimal-hardware-set.md`; don't add parts back without the owner's say-so. Detection is the BLE collar tag + HLK-LD2450 zone radar (UART) with a firmware zone latch. Deterrents are the I²S chimes and the DRV2605L haptic motor. Debugging uses the SPI SH1122 OLED + freeze command, and power is monitored by an INA219. A spare DevKit is an ESP-NOW remote (v0.7.0). The backend is MQTT (host decided at v0.8.0) with an Android phone. Purchases are tracked in `docs/hardware/parts-list.md`. Re-check `docs/hardware/power.md` whenever hardware is added.
+- The hardware is the **minimal set** in `docs/adr/0007-minimal-hardware-set.md`; don't add parts back without the owner's say-so. Detection is the BLE collar tag + HLK-LD2450 zone radar (UART) with a firmware zone latch. Deterrents are the I²S chimes and the DRV2605L haptic motor. The SPI SH1122 OLED is a permanent data readout with a freeze button; the arm button's state shows on it (no LEDs, no knob). v0.6.0 is the finished product; the ESP-NOW remote, MQTT backend, phone and INA219 power monitor are optional later. Purchases are tracked in `docs/hardware/parts-list.md`. Re-check `docs/hardware/power.md` whenever hardware is added.
 - **Dog welfare rules are mandatory:** no continuous or harsh/ultrasonic sound, capped deter rounds, rate limit, cooldown, nothing active on the collar. See `docs/sound-design.md`.
 
 ## Before ending a session
 - Tick the finished items in `CHECKPOINTS.md` (with date, branch, PR, SHA), update **Current status**, and add a row to the **Session log**, including what kind of AI help was used.
-- Write that day's `docs/learning/journal.md` entry: a brief, plain summary of the ideas, decisions and work. The owner reviews it.
+- When a milestone is done, write its `docs/learning/journal.md` entry: a brief, plain summary of the whole milestone (or the owner's dictated words). The owner reviews it.

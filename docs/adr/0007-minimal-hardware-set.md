@@ -1,5 +1,7 @@
 # ADR 0007: Minimal hardware set
 
+> **Update 2026-12-20:** the INA219, the warning-delay potentiometer and the status LEDs were dropped. The armed state shows on the OLED and the warning delay is a firmware setting. See [parts-list.md](../hardware/parts-list.md).
+
 - **Status:** Accepted. Narrows [ADR 0006](0006-mmwave-radar-detection.md) (drops the C4001) and updates [ADR 0003](0003-bus-first-hardware.md) and [ADR 0004](0004-debug-display-and-power-monitoring.md).
 - **Date:** 2026-12-05
 

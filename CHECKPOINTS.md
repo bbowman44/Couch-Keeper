@@ -14,10 +14,10 @@
 | Field | Value |
 |---|---|
 | Current milestone | **v0.1.0**: I²S audio tones |
-| Next action | v0.1.0 concept check, then the journal entry and tag; refine the remaining checklist |
+| Next action | v0.1.0 journal entry and tag, then start v0.2.0 (power rail, buttons, OLED) |
 | Blockers | None. Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | **v6.1.1** (installed with the ESP-IDF Installation Manager to `E:\Repos\esp`) |
-| Last updated | 2026-12-15 |
+| Last updated | 2026-12-20 |
 
 ---
 
@@ -40,144 +40,67 @@
 - [x] Tag `v0.0.1` and GitHub Release, start `CHANGELOG.md` (2026-12-07, 6a68c2b)
 
 ## v0.1.0: I²S audio tones
-- [x] **Buy for v0.1.0** (≈ $67, ordered 2026-12-06): YIHUA 926 III soldering kit, Chip Quik CQ4LF flux pen, MAX98357A amp (2 pcs), CQRobot speakers. Use the kit's solder first; the Chip Quik SAC305 spool is optional. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
-- [ ] Read the v0.1.0 list in [resources.md](docs/learning/resources.md) and answer its concept check
+- [x] **Buy for v0.1.0** (≈ $67, ordered 2026-12-06): YIHUA 926 III soldering kit, Chip Quik CQ4LF flux pen, MAX98357A amp (2 pcs), CQRobot speakers. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [x] Parts arrived; mark them in [parts-list.md](docs/hardware/parts-list.md) (2026-12-10)
 - [x] Solder the header pins on the MAX98357A (first soldering) (2026-12-10)
 - [x] Check whether the amp board has an SD_MODE pull-up (look for a resistor between SD and VIN, or measure the SD pin voltage with the amp powered; see the bring-up notes in [deterrents.md](docs/hardware/deterrents.md))
-- [x] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27) and speaker. Until the v0.2.0 rails exist, power it from the DevKit's 5V/VIN pin (USB) at low volume (2026-12-14, first sound played)
-- [x] `bus/` component: I²S standard-mode TX channel: 16 kHz, 16-bit mono, Philips; plays a 1000 Hz tone for 2 s and a 500 Hz tone for 5 s, then disables the channel (2026-12-15, `feature/i2c-audio`, b359506 and 5b87a87; PR to come)
-- ~~Melody synth (sine / soft-square + envelope) in `deterrent/audio`~~ **Dropped (2026-12-15):** the two pure tones are enough. The software volume cap is the tone amplitude (1000 of 32767)
-- ~~Chime catalogue (arm, disarm, warning blip, all-clear, Couch-Keeper chime, knob tick, tag alert)~~ **Dropped for now (2026-12-15):** use the two tones; the catalogue in [sound-design.md](docs/sound-design.md) stays as an optional later idea
-- [x] Command queue created in `app_main` (length 10, error logged on failure) (2026-12-19). The `audio_task` that receives from it moves to v0.2.0 with the first real button; no BOOT-button test
-- ~~Host unit test for melody synth (sample counts, envelope bounds)~~ **Dropped (2026-12-15):** no synth to test; host unit tests start with later parsers and filters
-- [ ] Journal entry for v0.1.0 in [journal.md](docs/learning/journal.md)
+- [x] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27) and speaker, powered from the DevKit's 5V/VIN pin (USB) until the v0.2.0 rail exists (2026-12-14, first sound played)
+- [x] `bus/` component: I²S standard-mode TX channel: 16 kHz, 16-bit mono, Philips; plays a 1000 Hz tone for 2 s and a 500 Hz tone for 5 s, then disables the channel (2026-12-15, `feature/i2c-audio`, PR #15, 2137deb)
+- [x] Command queue created in `app_main` (length 10, error logged on failure) (2026-12-19, PR #15, 2137deb)
+- [ ] Journal entry for v0.1.0 (Claude writes the summary)
 - [ ] Tag `v0.1.0`
 
-**Optional later (not needed for v0.1.0):**
-- Fade in and fade out (~10 ms attack, ~30 ms release). Welfare rule 2 in [sound-design.md](docs/sound-design.md) requires it before the device is used on the dog, unless that rule is changed
-- Embedded raw PCM clip (16 kHz, 16-bit mono) for a jingle, using `EMBED_FILES` (see the ESP-IDF `i2s_es8311` example)
-- More sounds from the catalogue in [sound-design.md](docs/sound-design.md)
-
-## v0.2.0: Power rails and debug display
-- [ ] **Buy for v0.2.0** (≈ $72 + wire): Mean Well GST25A05-P1J, StarTech C13 cord, DC jack adapters, AMS1117-3.3 modules, INA219 (2 pcs), SH1122 OLED, 16 mm button pack (freeze button now; arm and remote buttons later), 22 AWG hookup wire if you have none. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
-- [ ] Read the v0.2.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] Check whether the DOIT board has a USB-to-VIN diode (see "USB vs. external 5 V" in [power.md](docs/hardware/power.md))
-- [ ] Build the 5 V main rail (Mean Well → DC jack terminal); measure 5.0 V with no load
-- [ ] Add the AMS1117-3.3 aux regulator + decoupling; measure 3.3 V
-- [ ] `bus/` I²C master bus 0 (SDA 21, SCL 22) + I²C scan utility
-- [ ] INA219 driver (0x40): confirm the 0.1 Ω shunt, program the calibration register; bus voltage, current, power; min/max/avg; compare with the multimeter
-- [ ] Brown-out detector on; reset reason + brown-out count stored in NVS
-- [ ] Confirm the SH1122 module is in 4-wire SPI mode, wire to VSPI (SCLK 18, MOSI 23, CS 5, D/C 14, RST 13), power from 3.3 V aux
-- [ ] SH1122 driver: init sequence, 4-bit framebuffer, DMA SPI flush; bitmap font
-- [ ] `telemetry/` snapshot + `display_task` (~4 Hz) with the Overview and Power pages
-- [ ] Freeze/page button on GPIO 39 (input-only, external 10 kΩ pull-up): short press = freeze with timestamp banner, long press = next page
-- [ ] `audio_task` fed by the command queue (moved from v0.1.0): it waits on the queue and plays the requested tone; test it with the freeze/page button
-- [ ] Serial console commands `freeze` and `page` (ESP-IDF console component)
-- [ ] Dim after 30 s; display-off setting for night
-- [ ] Fill in measured "typical" currents in [power.md](docs/hardware/power.md)
-- [ ] Journal entry for v0.2.0 in [journal.md](docs/learning/journal.md)
+## v0.2.0: Power rail, buttons and display
+- [ ] **Buy for v0.2.0** (≈ $65 + wire): Mean Well GST25A05-P1J, StarTech C13 cord, DC jack adapters, AMS1117-3.3 modules, SH1122 OLED, 16 mm button pack, 22 AWG hookup wire. Mark them in [parts-list.md](docs/hardware/parts-list.md)
+- [ ] 5 V rail: Mean Well → DC jack terminal adapter → breadboard; measure 5.0 V with the multimeter. Then the AMS1117-3.3 aux rail; measure 3.3 V. Check the DevKit's USB-to-VIN diode first, so USB and the rail can't fight (see "USB vs. external 5 V" in [power.md](docs/hardware/power.md))
+- [ ] SH1122 OLED on SPI (SCLK 18, MOSI 23, CS 5, D/C 14, RST 13), 3.3 V aux: driver and a data readout. It shows the tone data first; BLE data and what the code is doing are added as those parts arrive
+- [ ] Freeze button (GPIO 39, external 10 kΩ pull-up): press to freeze the display, press again to unfreeze
+- [ ] Arm button (GPIO 4, internal pull-up): press to arm, press again to disarm; the OLED shows ARMED or DISARMED
+- [ ] Button presses go onto the command queue; tasks receive from it and act on the current state (for example, the `audio_task` plays a tone)
+- [ ] Journal entry for v0.2.0 (Claude writes the summary)
 - [ ] Tag `v0.2.0`
 
 ## v0.3.0: Haptics
-- [ ] **Buy for v0.3.0** (≈ $19): DRV2605L breakout, DIYables 1030 coin motors. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
-- [ ] Read the v0.3.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] DRV2605L on I²C bus 0; scan shows 0x40 (INA219) and 0x5A (DRV2605L)
-- [ ] DRV2605L on 3.3 V aux. Driver (register-level): init, ERM mode, play effect
-- [ ] `Deterrent` interface + deterrent manager (warning pulse, sequential deter round, max rounds)
-- [ ] Watch the Power page during a full deter round; record peak current; no brown-outs
-- [ ] ADR 0009: own drivers vs ESP Component Registry
-- [ ] Journal entry for v0.3.0 in [journal.md](docs/learning/journal.md)
+- [ ] **Buy for v0.3.0** (≈ $19): DRV2605L breakout, DIYables 1030 coin motors. Mark them in [parts-list.md](docs/hardware/parts-list.md)
+- [ ] DRV2605L on I²C (SDA 21, SCL 22) and the 3.3 V aux rail; the I²C scan finds it at 0x5A
+- [ ] DRV2605L driver: init, ERM mode, one vibration that runs for a set time
+- [ ] Journal entry for v0.3.0 (Claude writes the summary)
 - [ ] Tag `v0.3.0`
 
 ## v0.4.0: mmWave radar
-- [ ] **Buy for v0.4.0** (≈ $14 + bracket): HLK-LD2450 radar (check its connector/cable on the listing), plus a small bracket for calibration. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
-- [ ] Read the v0.4.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] View the LD2450 with Hi-Link's phone app over its Bluetooth; understand its X/Y coordinate system; sketch rough zones
-- [ ] LD2450 on 5 V (+100 µF), UART2 (RX 16 ← radar TX, TX 17 → radar RX), 256000 8N1 with the UART event queue; capture raw bytes
-- [ ] LD2450 frame parser (header, 3 target records, footer, sign-magnitude X/Y, speed; resync on garbage) with host tests on captured frames
-- [ ] LD2450 zone-filter command (config mode → set 3 zones → exit) and read-back
-- [ ] Firmware couch polygons (point-in-polygon, ray casting) + ~3 s hold time + **zone latch** (released on seen exit / tag away / timeout), with host tests
-- [ ] `PresenceSource` interface; `ZoneRadarSource` emits `PresenceEvent`s
-- [ ] Radar display page (targets, top-down plot, latch state, frame rate, parse errors)
-- [ ] Still test: someone sits still 5 minutes and the latch holds (dog test follows in calibration). If it fails, decide on the C4001 fallback
-- [ ] Mount facing the couch per [couch-layout.md](docs/couch-layout.md); fill the calibration table in [mmwave-radar.md](docs/hardware/mmwave-radar.md) (dog, person, dog lying still, fan on)
-- [ ] Update the measured LD2450 current in [power.md](docs/hardware/power.md)
-- [ ] Journal entry for v0.4.0 in [journal.md](docs/learning/journal.md)
+- [ ] **Buy for v0.4.0** (≈ $14): HLK-LD2450 radar (check its connector/cable on the listing). Mark it in [parts-list.md](docs/hardware/parts-list.md)
+- [ ] Wire the LD2450 (5 V + 100 µF, UART2: RX 16 ← radar TX, TX 17 → radar RX, 256000 8N1) and read its frames: up to 3 targets with X/Y and speed
+- [ ] Find the couch zone: view the targets in Hi-Link's phone app, sketch the zone, then set it on the radar (zone filter) and/or in firmware
+- [ ] Calibrate at the couch per [couch-layout.md](docs/couch-layout.md) and [mmwave-radar.md](docs/hardware/mmwave-radar.md): dog, person, dog lying still. If a still dog gets lost, decide on the C4001 fallback
+- [ ] "Someone is on the couch" goes onto the queue for the rest of the system
+- [ ] Journal entry for v0.4.0 (Claude writes the summary)
 - [ ] Tag `v0.4.0`
 
 ## v0.5.0: BLE collar tag
-- [ ] **Buy for v0.5.0** (≈ $22): Blue Charm BC04P beacon. Spare CR2477 cells only if it doesn't ship with one. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
-- [ ] Read the v0.5.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] Configure the tag (interval ~500 ms, TX power, note UUID/major/minor) in the vendor app
-- [ ] NimBLE observer: passive scan, filter by UUID/major/minor; release Classic BT memory
-- [ ] RSSI filter (median 5 → EMA → hysteresis) + absence timeout, with host tests
-- [ ] BLE display page; calibration at each position (see [ble-tag.md](docs/hardware/ble-tag.md)); record results
-- [ ] Journal entry for v0.5.0 in [journal.md](docs/learning/journal.md)
+- [ ] **Buy for v0.5.0** (≈ $22): Blue Charm BC04P beacon. Mark it in [parts-list.md](docs/hardware/parts-list.md)
+- [ ] Configure the tag in the vendor app (advertising interval, TX power; note its UUID/major/minor)
+- [ ] NimBLE scan for the tag about every 30 s (owner's choice); "dog's tag nearby" goes onto the queue and shows on the OLED
+- [ ] Journal entry for v0.5.0 (Claude writes the summary)
 - [ ] Tag `v0.5.0`
 
-## v0.6.0: Detection logic and UI
-- [ ] **Buy for v0.6.0** (≈ $18): TWTADE B10K potentiometers, LED assortment (skip if you already have LEDs). Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
-- [ ] Read the v0.6.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] Aggregator with modes FUSION / BLE_ONLY / RADAR_ONLY / ANY (host tests)
-- [ ] `command/` queue: arm/disarm, freeze, page from button and serial console (ready for the remote and MQTT)
-- [ ] Detector FSM: dwell, warning, stand-up/step-away cancel, deter rounds, cooldown, rate limit (host tests)
-- [ ] Arm button (GPIO 4) + status LEDs (19, 2); armed state in NVS
-- [ ] Warning-delay knob on GPIO 34 (ADC1): detents + hysteresis + tick feedback
-- [ ] Detector display page (state, timers, last transitions)
-- [ ] Kconfig options for defaults (mode, thresholds, dwell, cooldown, max rounds)
-- [ ] Whole-system test at the couch, armed overnight for a week; tune using freeze + display
-- [ ] Journal entry for v0.6.0 in [journal.md](docs/learning/journal.md)
+## v0.6.0: Finished product
+Everything from v0.1.0–v0.5.0 works together as the finished device. Hardening (error handling, watchdog, reset reasons) happens along the way, not as a separate milestone.
+- [ ] Detector: radar presence + tag nearby → warning → deter rounds (tone + vibration), then cooldown and rate limit
+- [ ] Every welfare rule in [sound-design.md](docs/sound-design.md) is met (no continuous sound, no clicks, capped rounds, cooldown, escape works)
+- [ ] Settings as firmware configuration (Kconfig): warning delay, cooldown, max rounds; armed state kept across reboots
+- [ ] Final OLED readout: armed state, detector state, radar and BLE values
+- [ ] Into the enclosure; whole-system test at the couch for a week
+- [ ] README, wiring diagram, photos
+- [ ] Journal entry for v0.6.0 (Claude writes the summary)
 - [ ] Tag `v0.6.0`
 
-## v0.7.0: ESP-NOW remote
-- [ ] **Buy for v0.7.0** (≈ $0–15): USB power bank + micro-USB cable, only if you don't own one. Buttons come from the v0.2.0 pack. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
-- [ ] Read the v0.7.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] Remote hardware: spare DevKit + 3 buttons (arm, freeze, page) + onboard LED, powered from a USB power bank
-- [ ] Message format `{version, seq, command}` shared by both apps; host test for encode/decode
-- [ ] `remote/` app: ESP-NOW init, peer = Couch-Keeper MAC, encryption (PMK/LMK), send with ack + retries, LED shows success/failure
-- [ ] Couch-Keeper `espnow_link/`: accept only the paired remote, reject repeated seq, push to the command queue
-- [ ] Remote status on the display (last command, seq, rejected count)
-- [ ] Range test across the room and through the couch; note results
-- [ ] **Remove the freeze button**
-- [ ] CI builds both apps
-- [ ] Journal entry for v0.7.0 in [journal.md](docs/learning/journal.md)
-- [ ] Tag `v0.7.0`
-
-## v0.8.0: Broker and MQTT
-- [ ] Decide the broker host (Pi 4 or other); order it
-- [ ] Read the v0.8.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] Raspberry Pi: OS, Docker Compose, Mosquitto (auth), Tailscale; `server/` files in repo (no secrets)
-- [ ] Device Wi-Fi station with reconnect/backoff; secrets in git-ignored `sdkconfig.secrets`
-- [ ] MQTT: availability + LWT, retained state, events, `telemetry`, `cmd/arm`, `cmd/mode`, `cmd/calibrate`
-- [ ] Verify Wi-Fi + BLE coexistence (scan packet rate before vs after Wi-Fi)
-- [ ] ESP-NOW remote still works once Wi-Fi is up (same channel as the router)
-- [ ] Network display page
-- [ ] MQTT commands go through the same command queue
-- [ ] Journal entry for v0.8.0 in [journal.md](docs/learning/journal.md)
-- [ ] Tag `v0.8.0`
-
-## v0.9.0: Phone and polish
-- [ ] **Buy for v0.9.0** (≈ $22): LMioEtool IP65 project box, M2/M3 screws and standoffs, optional cable gland. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
-- [ ] Read the v0.9.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] Android MQTT dashboard: arm toggle, state, event list, telemetry, notifications
-- [ ] Remote access via Tailscale tested away from home
-- [ ] SNTP time; bedtime auto-arm schedule
-- [ ] Event history on the Pi
-- [ ] Enclosure v1 (display window, radar window, button, LED, knob, speaker, motor against wall)
-- [ ] Journal entry for v0.9.0 in [journal.md](docs/learning/journal.md)
-- [ ] Tag `v0.9.0`
-
-## v1.0.0: Hardening
-- [ ] Read the v1.0.0 list in [resources.md](docs/learning/resources.md) and explain the key concepts back
-- [ ] Custom partition table (2 OTA slots + LittleFS); OTA update from the Pi
-- [ ] Wi-Fi provisioning (no credentials in firmware)
-- [ ] MQTT over TLS
-- [ ] Watchdog and brown-out review; crash/reset reason reporting over MQTT
-- [ ] Final enclosure, wiring diagram, photos, demo video, README polish
-- [ ] GitHub Actions: firmware build with a pinned `espressif/esp-idf-ci-action` (deferred from v0.0.1)
-- [ ] Journal entry for v1.0.0 in [journal.md](docs/learning/journal.md)
-- [ ] Tag `v1.0.0`
+## Optional later (not part of the finished product)
+Extra features, done only if wanted. Each gets its own checklist when started.
+- **ESP-NOW remote:** a spare DevKit with a few buttons (arm, freeze) talks to Couch-Keeper and gets an acknowledgement back
+- **Broker and MQTT:** Wi-Fi, a broker (host decided then), device state and events over MQTT
+- **Phone:** an Android dashboard and notifications through the broker
+- **Hardening extras:** OTA updates, Wi-Fi provisioning, MQTT over TLS, CI build
+- **Power monitor:** wire in the INA219 (owned) only if unexplained resets show up
 
 ---
 
@@ -189,3 +112,4 @@
 | 2026-12-06 | Claude Code (Opus 5.5) | v0.0.1 toolchain: ESP-IDF v6.1.1 installed, CP2102 identified, hello_world and blink run on the board; Kconfig/menuconfig, build flow (CMake → Ninja → esptool) and VS Code flash method explained. AI help: explanations and doc pointers only, no project code | Owner writes the project skeleton |
 | 2026-12-07 | Claude Code (Opus 5.5) | v0.0.1 concept check reviewed; skeleton finished (C++23 pin, `sdkconfig.defaults`, `sdkconfig` ignored); `.clang-format` and `.editorconfig`; CI deferred to v1.0.0; journal entries and CHANGELOG started. AI help: explanations, review, and opted-in config (C++23 line, `.clang-format`, `.editorconfig`, `.gitignore` line) | Merge the skeleton PR, PR/issue templates, tag v0.0.1 |
 | 2026-12-10 – 12-15 | Claude Code (Opus 5.5) | v0.1.0 bring-up: amp soldered and wired; `bus/` component (CMake, namespace, includes) built; I²S TX channel plays a 1000 Hz 2 s and a 500 Hz 5 s tone, then disables. Decided: pure tones only, melody synth, chime catalogue and synth unit test dropped; fades and PCM clips optional. AI help: explanations, doc pointers and reviews; opted-in AI wave-table values (1000 Hz, 500 Hz, 80 Hz test) | v0.1.0 concept check, journal, tag |
+| 2026-12-16 – 12-20 | Claude Code (Opus 5.5) | v0.1.0 finished in code (PR #15): queue created, ESP_LOGE and include reviews. Checklist simplified: no concept checks or explain-back items, Claude writes journal summaries, v0.2.0–v0.5.0 cut to the essentials, v0.6.0 is the finished product, later milestones optional; INA219, knob and LEDs dropped. AI help: explanations, reviews, docs; opted-in 500 Hz table at 10% amplitude (uncommitted) | v0.1.0 journal + tag, then v0.2.0 |

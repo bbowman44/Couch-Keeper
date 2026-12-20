@@ -25,7 +25,6 @@ All deterrents follow strict dog-welfare rules: no continuous or harsh sound, ca
 | Chimes | MAX98357A amplifier + 3 W speaker | I²S |
 | Vibration | DRV2605L haptic driver + ERM motor | I²C |
 | Debug display | 2.08" 256×64 SH1122 OLED | SPI |
-| Power monitoring | INA219 on the 5 V rail | I²C |
 | Remote | Second ESP32 DevKit | ESP-NOW |
 
 Full list: [docs/hardware/parts-list.md](docs/hardware/parts-list.md). Pin map and power budget: [PLANNING.md](PLANNING.md).

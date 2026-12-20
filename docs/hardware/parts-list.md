@@ -4,7 +4,7 @@ This is the **minimal set** that does the job ([ADR 0007](../adr/0007-minimal-ha
 - the BLE collar tag says *it's the dog*;
 - one **HLK-LD2450** radar says *he's on the couch*;
 - a gentle **chime + vibration** deter him;
-- an OLED shows live values for tuning.
+- an OLED shows live values for tuning, plus the armed/disarmed state.
 
 Parts come from **Amazon** (only well-reviewed sellers showing the exact part number) and **DigiKey** (authorized distributor). Prices are approximate USD.
 
@@ -33,7 +33,7 @@ Each line reads: **status** · **part** · where · ≈ $ · notes.
 - [x] 🟢 **HAVE** · Jumper wire kit (M-M / M-F) · — · —
 - [x] 🟢 **HAVE** · Multimeter (AstroAI AM33D) · — · — · Fine for 5 V work
 - [x] 🟢 **HAVE** · Electrolytic capacitor kit (incl. 100 µF) + 0.1 µF ceramics · — · — · Decoupling for the amp, the 3.3 V aux regulator and the LD2450
-- [x] 🟢 **HAVE** · Resistor kit (incl. 330 Ω for the LED, 10 kΩ for the freeze-button pull-up) · — · —
+- [x] 🟢 **HAVE** · Resistor kit (incl. 10 kΩ for the freeze-button pull-up) · — · —
 
 ## Audio and soldering (v0.1.0)
 The amp's header pins need soldering, so the bench tools come with this milestone.
@@ -52,7 +52,6 @@ See [power.md](power.md) and [display.md](display.md). Worst case is about **1.5
 - [ ] 🛒 **IN CART** · **StarTech PXT10110** 10 ft NEMA 5-15P to C13 power cord, 18 AWG, UL listed · Amazon · 9 · Mains cord for the Mean Well supply
 - [ ] 🛒 **IN CART** · **Female DC barrel jack to screw terminal adapters, 10 pcs** (Posdou) · Amazon · 5 · Brings the 5 V rail onto the breadboard. Confirm they're **5.5 × 2.1 mm** to match the supply's plug (the "12V" in the listing is just the usual use; they're fine at 5 V)
 - [ ] 🛒 **IN CART** · **HiLetgo AMS1117-3.3 regulator module, 10 pcs** (800 mA rating) · Amazon · 6.49 · Dedicated 3.3 V aux rail for the OLED and haptic driver, so the DevKit's own regulator only powers the ESP32. Fixed output, so it can't drift. Linear: warm at the ~320 mA worst case (~0.5 W, 40 % of its rating), cool at the usual ~40 mA. Leave some air around it. The other 9 are spares (the remote can use one later)
-- [ ] 🛒 **IN CART** · **DORHEA INA219 current/power monitor module, 2 pcs** · Amazon · 6.99 · I²C power monitor on the 5 V feed. With the usual 0.1 Ω shunt it reads up to **±3.2 A**, about double our ~1.5 A worst case. On arrival, check the shunt is marked **R100** (0.1 Ω). Second one is a spare
 - [ ] 🛒 **IN CART** · **D-FLIFE 2.08" SH1122 256×64 OLED, SPI 7-pin, white** · Amazon · 17 · Debug dashboard (8 lines × 42 chars). Check whether it's set for SPI and whether VCC is 3.3 V only or 3.3–5 V
 - [ ] 🛒 **IN CART** · **16 mm momentary push buttons, 24 pcs, assorted colours** · Amazon · 11 · First needed here for the freeze/page button (replaced by the ESP-NOW remote in v0.7.0). The same pack covers the arm button (v0.6.0) and the remote's buttons (v0.7.0)
 
@@ -75,10 +74,8 @@ The **Samsung SmartTag2 can't be used**: it changes its Bluetooth address and en
 
 **Requirements before buying any beacon:** a **static** MAC or a fixed iBeacon UUID/major/minor; **TX power and interval configurable** in the vendor app; IP67; a replaceable battery.
 
-## UI: arm button, LED, knob (v0.6.0)
-- [ ] Arm button from the 16 mm pack (bought for v0.2.0) · — · —
-- [ ] 🛒 **IN CART** · **3 mm & 5 mm LED assortment, 300 pcs** · Amazon · 8 · Armed indicator (needs a 330 Ω resistor). **Skip it if you already have a few LEDs.** A 5 mm panel bezel is optional
-- [ ] 🛒 **IN CART** · **TWTADE 10 kΩ linear (B10K) WH148 potentiometer, 3 pcs, with knobs and XH2.54 leads** · Amazon · 10 · Warning-delay knob on ADC1. Linear (B) taper is the right one
+## Arm button (v0.6.0)
+- [ ] Arm button from the 16 mm pack (bought for v0.2.0) · — · — · Armed/disarmed is shown on the OLED, and the warning delay is a firmware setting (Kconfig), so there's no knob and no LED (decided 2026-12-20)
 
 ## ESP-NOW remote (v0.7.0)
 A spare DevKit becomes a handheld remote: arm/disarm, freeze, next page. See [PLANNING.md §9](../../PLANNING.md#9-esp-now-remote).
@@ -88,13 +85,14 @@ A spare DevKit becomes a handheld remote: arm/disarm, freeze, next page. See [PL
 - [ ] ⏸️ **LATER** · USB power bank (or one you already own) + micro-USB cable · — · 0–15 · Powers the remote
 
 ## Enclosure (v0.9.0)
-- [ ] 🛒 **IN CART** · **LMioEtool IP65 ABS project box with clear cover, 160×110×90 mm** · Amazon · 14 · Plastic, so the radar sees through it (no metal in front of it). The clear lid shows the OLED. Being sealed, it needs **holes** for the speaker grille, buttons, knob, LED and the power cable. The motor rattles against its wall
+- [ ] 🛒 **IN CART** · **LMioEtool IP65 ABS project box with clear cover, 160×110×90 mm** · Amazon · 14 · Plastic, so the radar sees through it (no metal in front of it). The clear lid shows the OLED. Being sealed, it needs **holes** for the speaker grille, buttons and the power cable. The motor rattles against its wall
 - [ ] ⏸️ **LATER** · M2/M3 screws and standoffs; optional cable gland for the power lead · Any · 5–8
 
 ## Broker host (v0.8.0)
 - [ ] ⏸️ **LATER** · Broker host, decided when v0.8.0 starts (see [PLANNING.md §12](../../PLANNING.md#12-broker-host)). Current plan: Raspberry Pi 4 (4 GB) + official PSU + passive case + high-endurance microSD (~$90–100)
 
 ## Optional
+- [x] 🟢 **HAVE** · **DORHEA INA219 current/power monitor module, 2 pcs** · — · — · Dropped from the plan 2026-12-20. Wire one onto the 5 V feed (I²C, 0.1 Ω shunt, ±3.2 A) only if unexplained resets or brown-outs show up. Until then, the ESP32's brown-out detector and the reset reason logged at boot cover it
 - [ ] ⏸️ **LATER** · Logic analyzer (e.g. DreamSourceLab DSLogic Plus) · ~150 · Only if a bus misbehaves and you need to see the wire
 
 ## Not needed any more
@@ -105,6 +103,7 @@ Dropped by [ADR 0007](../adr/0007-minimal-hardware-set.md) or [ADR 0008](../adr/
 - QIACHIP 12 V 433 MHz relay remote: replaced by the ESP-NOW remote
 - HiLetgo LM2596 adjustable buck: replaced by the fixed AMS1117-3.3 module (an adjustable output can be bumped above 3.3 V)
 - Adafruit INA260 → INA219 breakout (an INA226 module was considered, then swapped); Newhaven NHD-3.12 → SH1122 module
+- TWTADE B10K potentiometers and the LED assortment (dropped 2026-12-20): the warning delay is a firmware setting and the armed state is shown on the OLED
 - STEMMA QT cables, 20-pin header, USB-to-TTL adapter (the LD2450's Bluetooth + Hi-Link's phone app cover zone viewing), spare ESP32-DevKitC
 
 ## Approximate totals by milestone
@@ -113,13 +112,13 @@ Amazon list prices as of 2026-12-06, before tax.
 | Milestone | Buy | ≈ $ |
 |---|---|---|
 | v0.1.0 | Soldering kit, flux pen, MAX98357A, speakers | 67 |
-| v0.2.0 | Mean Well, cord, DC jacks, AMS1117, INA219, SH1122, button pack (+ hookup wire if needed) | 72 (+ 0–15) |
+| v0.2.0 | Mean Well, cord, DC jacks, AMS1117, SH1122, button pack (+ hookup wire if needed) | 65 (+ 0–15) |
 | v0.3.0 | DRV2605L, coin motors | 19 |
 | v0.4.0 | HLK-LD2450 (+ bracket) | 14 (+ 5) |
 | v0.5.0 | BC04P beacon | 22 |
-| v0.6.0 | Potentiometers, LEDs (optional) | 18 |
+| v0.6.0 | Nothing (the arm button comes from the v0.2.0 pack) | 0 |
 | v0.7.0 | Power bank, only if you don't own one | 0–15 |
 | v0.8.0 | Broker host (decided then) | ~90–100 |
 | v0.9.0 | Enclosure, screws/standoffs | 22 |
-| **v0.1.0–v0.6.0 + v0.9.0** | | **≈ 227** |
+| **v0.1.0–v0.6.0 + v0.9.0** | | **≈ 209** |
 | Optional | Chip Quik solder (≈ 36), CR2477 spares (14) | ≈ 50 |
