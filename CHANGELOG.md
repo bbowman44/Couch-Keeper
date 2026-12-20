@@ -5,6 +5,23 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). Each roadmap milestone in
 [PLANNING.md](PLANNING.md) is one release.
 
+## [0.1.0] - 2026-12-20
+
+### Added
+- `bus` component with an I²S standard-mode TX channel for the MAX98357A amp
+  (16 kHz, 16-bit mono, Philips; BCLK 26, LRC 25, DIN 27).
+- Two pure tones: 1000 Hz for 2 s and 500 Hz for 5 s, played from a FreeRTOS task
+  that disables the channel and deletes itself when done.
+- Command queue created in `app_main`, with an error log if creation fails.
+
+### Changed
+- The plan is simplified: v0.6.0 is the finished product; the ESP-NOW remote, MQTT,
+  phone and hardening extras are optional. No concept checks; one journal entry per milestone.
+- The parts list drops the INA219 (kept as an optional diagnostic), the potentiometer and the LEDs.
+
+### Removed
+- Melody synth, chime catalogue and synth unit test from the plan (pure tones are enough).
+
 ## [0.0.1] - 2026-12-07
 
 ### Added

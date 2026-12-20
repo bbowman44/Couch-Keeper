@@ -1,6 +1,6 @@
 # Learning Journal
 
-Step 6 of the learning loop ([../LEARNING-POLICY.md](../LEARNING-POLICY.md)): after each checklist item or session, write a short entry **in your own words**. It turns into a record of what you learned for your portfolio, and it's a great way to review before interviews.
+The reflect step of the learning loop ([../LEARNING-POLICY.md](../LEARNING-POLICY.md)): one short entry per finished milestone, summarizing what was built, learned and decided. It turns into a record for the portfolio and a good review before interviews.
 
 ## Template
 ```
@@ -14,6 +14,20 @@ Step 6 of the learning loop ([../LEARNING-POLICY.md](../LEARNING-POLICY.md)): af
 ---
 
 <!-- Newest entries at the top -->
+
+### 2026-12-12 to 2026-12-20: v0.1.0, from first I²S code to two tones
+**What I built / did:** Wired the MAX98357A to the DevKit and wrote my first driver code in a `bus/` component: an I²S standard-mode TX channel (16 kHz, 16-bit mono, Philips) that plays a 1000 Hz tone for 2 s and a 500 Hz tone for 5 s, then turns the channel off. Created the command queue in `app_main` for the next milestones. Decided pure tones are all this device needs, dropped the melody synth, chime catalogue and unit test, and cut the whole checklist down to the finished product (v0.6.0), with everything after it optional.
+**What I learned (in my own words):**
+- The I²S driver life cycle: create the channel → configure standard mode → preload → enable → write → disable. Disable stops the clocks but keeps the channel, so it can be enabled again later. With `auto_clear_after_cb` the amp gets silence instead of old data when nothing new is written.
+- The MAX98357**A** wants Philips format (one BCLK delay), not MSB.
+- Everything the driver counts is in **bytes**. Byte rate = sample rate × bytes per sample × channels = 16000 × 2 × 1 = 32,000 bytes/s, so a 2048-byte buffer lasts 64 ms, and a sound plays for as long as I keep writing: total bytes = byte rate × seconds.
+- Pitch = samples per cycle (16,000 ÷ frequency): 16 samples is 1000 Hz, 32 is 500 Hz. The buffer should hold a whole number of cycles or it clicks at every join. Loudness is the wave's peak; the max is 32767 because samples are **signed** 16-bit.
+- CMake components: `SRCS` lists .cpp files, `INCLUDE_DIRS` the header folder, `REQUIRES` the components I use (the folder name after `esp-idf/components/`). A header includes only what its declarations need; each .cpp includes what it uses.
+- C++ I'd forgotten: `static` outside a class means private to that .cpp file; namespaces instead of classes for plain functions; `constexpr` with the enum's own type (`gpio_num_t`); `enum class`; `nullptr`; passing a vector by reference (`&`) so the function fills it; `vector[i]` doesn't grow a vector (`push_back` does); `.data()` gives the pointer to the elements, `&vec` doesn't.
+- FreeRTOS: a task function never returns, it deletes itself with `vTaskDelete(nullptr)`. In ESP-IDF the stack size is in bytes, not words like vanilla FreeRTOS. `xQueueCreate` is just a macro around `xQueueGenericCreate`.
+- `ESP_LOGE` glues its format onto other string literals at compile time, so the format must be a literal; variables go in as arguments with `%s`.
+**What confused me / open questions:** Bytes versus samples (my buffer ended up twice as big as the driver used). Why the build didn't catch an empty vector or `&w_buff`: they're legal C++, the compiler can't know. VS Code couldn't find the ESP-IDF headers until it was pointed at `build/compile_commands.json`. Stopping a tone that loops forever (made the loop finite).
+**Sources I used (links + sections):** MAX98357A datasheet Rev 7 (p16 "Digital Audio Interface Modes", p19 "I2S and Left Justified Mode"); ESP-IDF I2S docs (Standard Mode, data transport); ESP-IDF Build System (component requirements); ESP-IDF FreeRTOS (IDF) docs (stack size in bytes); examples `i2s_std`, `i2s_recorder`, `generic_gpio`; `esp_log.h` / `esp_log_format.h`; cppreference (`std::vector`, references, `enum class`, `constexpr`).
 
 ### 2026-12-11: v0.1.0, how to go from a part to working code
 **What I built / did:** Confirmed the amp has the SD_MODE pull-up (a "105" 1 MΩ resistor between SD and VIN, traces visible). Then stepped back from resources.md to work out how anyone learns to connect a new part to a microcontroller, before writing any I²S code.

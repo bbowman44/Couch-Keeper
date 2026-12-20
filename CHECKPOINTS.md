@@ -14,7 +14,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | **v0.1.0**: I²S audio tones |
-| Next action | v0.1.0 journal entry and tag, then start v0.2.0 (power rail, buttons, OLED) |
+| Next action | Tag `v0.1.0`, then start v0.2.0 (power rail, buttons, OLED) |
 | Blockers | None. Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | **v6.1.1** (installed with the ESP-IDF Installation Manager to `E:\Repos\esp`) |
 | Last updated | 2026-12-20 |
@@ -47,7 +47,7 @@
 - [x] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27) and speaker, powered from the DevKit's 5V/VIN pin (USB) until the v0.2.0 rail exists (2026-12-14, first sound played)
 - [x] `bus/` component: I²S standard-mode TX channel: 16 kHz, 16-bit mono, Philips; plays a 1000 Hz tone for 2 s and a 500 Hz tone for 5 s, then disables the channel (2026-12-15, `feature/i2c-audio`, PR #15, 2137deb)
 - [x] Command queue created in `app_main` (length 10, error logged on failure) (2026-12-19, PR #15, 2137deb)
-- [ ] Journal entry for v0.1.0 (Claude writes the summary)
+- [x] Journal entry for v0.1.0 (2026-12-20)
 - [ ] Tag `v0.1.0`
 
 ## v0.2.0: Power rail, buttons and display
