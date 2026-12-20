@@ -79,7 +79,7 @@ namespace speaker {
             }
         }
         if(Duration == Tone_Duration::FiveSeconds)                  //Yes I know this is very naive but I don't want to have to write an entire waveform table generation code algorithm or find one somewhere.
-        {                                                           //I am just going to use these two, two seconds for 1000hz and five seconds for 500hz. I don't need anything fancy but if things become
+        {                                                           //I am just going to use these two, two seconds for 1000hz and five seconds for 500hz. I don't need anything fancy but if I need other sounds or this doesn't work then I will need to come up with another solution.
             for(int i = 0; i < buff_size; i+=32)
             {
                 w_buff.push_back(0);
@@ -143,7 +143,7 @@ namespace speaker {
         int bytes_sent = 0;
         //for now we use the super loop but in the future we will have a queue and/or wait condition that checks if something has happened
         //if something happened then we will free the loop then execute on the proper functionality of it.
-        while (true/*bytes_sent < (bytes_per_second * startup_duration)*/) {
+        while (bytes_sent < (bytes_per_second * startup_duration)) {
             if (i2s_channel_write(tx_chan, w_buff.data(), buff_size, &w_bytes, 1000) == ESP_OK) {
                 bytes_sent += buff_size;
                 std::cout << "Write Task: i2s total write of " << bytes_sent << " bytes\n";
