@@ -9,7 +9,6 @@ Step 6 of the learning loop ([../LEARNING-POLICY.md](../LEARNING-POLICY.md)): af
 **What I learned (in my own words):**
 **What confused me / open questions:**
 **Sources I used (links + sections):**
-**AI help used:** none / explanation / review / AI-generated code (scope: …)
 ```
 
 ---
