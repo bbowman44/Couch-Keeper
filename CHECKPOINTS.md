@@ -13,11 +13,11 @@
 
 | Field | Value |
 |---|---|
-| Current milestone | **v0.1.0**: I²S audio and chimes |
-| Next action | Check the amp's SD_MODE pull-up, wire the MAX98357A and speaker, answer the v0.1.0 concept check, then write the `bus/` I²S TX component |
+| Current milestone | **v0.1.0**: I²S audio tones |
+| Next action | v0.1.0 concept check, then the journal entry and tag; refine the remaining checklist |
 | Blockers | None. Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | **v6.1.1** (installed with the ESP-IDF Installation Manager to `E:\Repos\esp`) |
-| Last updated | 2026-12-10 |
+| Last updated | 2026-12-15 |
 
 ---
 
@@ -39,20 +39,25 @@
 - [x] Journal entry for v0.0.1 in [journal.md](docs/learning/journal.md) (2026-12-07)
 - [x] Tag `v0.0.1` and GitHub Release, start `CHANGELOG.md` (2026-12-07, 6a68c2b)
 
-## v0.1.0: I²S audio and chimes
+## v0.1.0: I²S audio tones
 - [x] **Buy for v0.1.0** (≈ $67, ordered 2026-12-06): YIHUA 926 III soldering kit, Chip Quik CQ4LF flux pen, MAX98357A amp (2 pcs), CQRobot speakers. Use the kit's solder first; the Chip Quik SAC305 spool is optional. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
 - [ ] Read the v0.1.0 list in [resources.md](docs/learning/resources.md) and answer its concept check
 - [x] Parts arrived; mark them in [parts-list.md](docs/hardware/parts-list.md) (2026-12-10)
 - [x] Solder the header pins on the MAX98357A (first soldering) (2026-12-10)
 - [x] Check whether the amp board has an SD_MODE pull-up (look for a resistor between SD and VIN, or measure the SD pin voltage with the amp powered; see the bring-up notes in [deterrents.md](docs/hardware/deterrents.md))
-- [ ] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27) and speaker. Until the v0.2.0 rails exist, power it from the DevKit's 5V/VIN pin (USB) at low volume
-- [ ] `bus/` component: I²S standard-mode TX channel
-- [ ] Melody synth (sine / soft-square + envelope) in `deterrent/audio`, with a software volume cap
-- [ ] Chime catalogue (arm, disarm, warning blip, all-clear, Couch-Keeper chime, knob tick, tag alert)
-- [ ] `audio_task` fed by a command queue; BOOT button cycles chimes
-- [ ] Host unit test for melody synth (sample counts, envelope bounds)
+- [x] Wire the MAX98357A (BCLK 26, LRC 25, DIN 27) and speaker. Until the v0.2.0 rails exist, power it from the DevKit's 5V/VIN pin (USB) at low volume (2026-12-14, first sound played)
+- [x] `bus/` component: I²S standard-mode TX channel: 16 kHz, 16-bit mono, Philips; plays a 1000 Hz tone for 2 s and a 500 Hz tone for 5 s, then disables the channel (2026-12-15, `feature/i2c-audio`, b359506 and 5b87a87; PR to come)
+- ~~Melody synth (sine / soft-square + envelope) in `deterrent/audio`~~ **Dropped (2026-12-15):** the two pure tones are enough. The software volume cap is the tone amplitude (1000 of 32767)
+- ~~Chime catalogue (arm, disarm, warning blip, all-clear, Couch-Keeper chime, knob tick, tag alert)~~ **Dropped for now (2026-12-15):** use the two tones; the catalogue in [sound-design.md](docs/sound-design.md) stays as an optional later idea
+- [x] Command queue created in `app_main` (length 10, error logged on failure) (2026-12-19). The `audio_task` that receives from it moves to v0.2.0 with the first real button; no BOOT-button test
+- ~~Host unit test for melody synth (sample counts, envelope bounds)~~ **Dropped (2026-12-15):** no synth to test; host unit tests start with later parsers and filters
 - [ ] Journal entry for v0.1.0 in [journal.md](docs/learning/journal.md)
 - [ ] Tag `v0.1.0`
+
+**Optional later (not needed for v0.1.0):**
+- Fade in and fade out (~10 ms attack, ~30 ms release). Welfare rule 2 in [sound-design.md](docs/sound-design.md) requires it before the device is used on the dog, unless that rule is changed
+- Embedded raw PCM clip (16 kHz, 16-bit mono) for a jingle, using `EMBED_FILES` (see the ESP-IDF `i2s_es8311` example)
+- More sounds from the catalogue in [sound-design.md](docs/sound-design.md)
 
 ## v0.2.0: Power rails and debug display
 - [ ] **Buy for v0.2.0** (≈ $72 + wire): Mean Well GST25A05-P1J, StarTech C13 cord, DC jack adapters, AMS1117-3.3 modules, INA219 (2 pcs), SH1122 OLED, 16 mm button pack (freeze button now; arm and remote buttons later), 22 AWG hookup wire if you have none. Mark them ordered/arrived in [parts-list.md](docs/hardware/parts-list.md)
@@ -67,6 +72,7 @@
 - [ ] SH1122 driver: init sequence, 4-bit framebuffer, DMA SPI flush; bitmap font
 - [ ] `telemetry/` snapshot + `display_task` (~4 Hz) with the Overview and Power pages
 - [ ] Freeze/page button on GPIO 39 (input-only, external 10 kΩ pull-up): short press = freeze with timestamp banner, long press = next page
+- [ ] `audio_task` fed by the command queue (moved from v0.1.0): it waits on the queue and plays the requested tone; test it with the freeze/page button
 - [ ] Serial console commands `freeze` and `page` (ESP-IDF console component)
 - [ ] Dim after 30 s; display-off setting for night
 - [ ] Fill in measured "typical" currents in [power.md](docs/hardware/power.md)
@@ -182,3 +188,4 @@
 | 2026-12-03 – 12-06 | Claude Code (Opus 5.5) | Planning phase: wrote all planning docs, ADRs 0001–0008 and the learning policy; moved detection from IR/PIR to mmWave and then to the minimal hardware set; built the parts checklist from the owner's Amazon cart; cleaned up the docs and README. AI help: docs only, no project code | Owner orders parts; start v0.0.1 |
 | 2026-12-06 | Claude Code (Opus 5.5) | v0.0.1 toolchain: ESP-IDF v6.1.1 installed, CP2102 identified, hello_world and blink run on the board; Kconfig/menuconfig, build flow (CMake → Ninja → esptool) and VS Code flash method explained. AI help: explanations and doc pointers only, no project code | Owner writes the project skeleton |
 | 2026-12-07 | Claude Code (Opus 5.5) | v0.0.1 concept check reviewed; skeleton finished (C++23 pin, `sdkconfig.defaults`, `sdkconfig` ignored); `.clang-format` and `.editorconfig`; CI deferred to v1.0.0; journal entries and CHANGELOG started. AI help: explanations, review, and opted-in config (C++23 line, `.clang-format`, `.editorconfig`, `.gitignore` line) | Merge the skeleton PR, PR/issue templates, tag v0.0.1 |
+| 2026-12-10 – 12-15 | Claude Code (Opus 5.5) | v0.1.0 bring-up: amp soldered and wired; `bus/` component (CMake, namespace, includes) built; I²S TX channel plays a 1000 Hz 2 s and a 500 Hz 5 s tone, then disables. Decided: pure tones only, melody synth, chime catalogue and synth unit test dropped; fades and PCM clips optional. AI help: explanations, doc pointers and reviews; opted-in AI wave-table values (1000 Hz, 500 Hz, 80 Hz test) | v0.1.0 concept check, journal, tag |
