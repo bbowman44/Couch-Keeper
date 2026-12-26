@@ -14,7 +14,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | **v0.1.0**: I²S audio tones |
-| Next action | Tag `v0.1.0`, then start v0.2.0 (power rail, buttons, OLED) |
+| Next action | v0.2.0 parts due 2026-12-29. Meanwhile read the SH1122 datasheet and the SPI master example; then the 5 V and 3.3 V rails |
 | Blockers | None. Parts purchases are tracked in [parts-list.md](docs/hardware/parts-list.md) |
 | ESP-IDF version (pinned) | **v6.1.1** (installed with the ESP-IDF Installation Manager to `E:\Repos\esp`) |
 | Last updated | 2026-12-20 |
@@ -48,10 +48,10 @@
 - [x] `bus/` component: I²S standard-mode TX channel: 16 kHz, 16-bit mono, Philips; plays a 1000 Hz tone for 2 s and a 500 Hz tone for 5 s, then disables the channel (2026-12-15, `feature/i2c-audio`, PR #15, 2137deb)
 - [x] Command queue created in `app_main` (length 10, error logged on failure) (2026-12-19, PR #15, 2137deb)
 - [x] Journal entry for v0.1.0 (2026-12-20)
-- [ ] Tag `v0.1.0`
+- [x] Tag `v0.1.0` (2026-12-20)
 
 ## v0.2.0: Power rail, buttons and display
-- [ ] **Buy for v0.2.0** (≈ $65 + wire): Mean Well GST25A05-P1J, StarTech C13 cord, DC jack adapters, AMS1117-3.3 modules, SH1122 OLED, 16 mm button pack, 22 AWG hookup wire. Mark them in [parts-list.md](docs/hardware/parts-list.md)
+- [x] **Buy for v0.2.0**: Mean Well GST25A05-P1J, DC jack adapters, AMS1117-3.3 modules, SH1122 OLED, 16 mm button pack, 22 AWG hookup wire (ordered 2026-12-25/26, due 2026-12-29; C13 cord already owned)
 - [ ] 5 V rail: Mean Well → DC jack terminal adapter → breadboard; measure 5.0 V with the multimeter. Then the AMS1117-3.3 aux rail; measure 3.3 V. Check the DevKit's USB-to-VIN diode first, so USB and the rail can't fight (see "USB vs. external 5 V" in [power.md](docs/hardware/power.md))
 - [ ] SH1122 OLED on SPI (SCLK 18, MOSI 23, CS 5, D/C 14, RST 13), 3.3 V aux: driver and a data readout. It shows the tone data first; BLE data and what the code is doing are added as those parts arrive
 - [ ] Freeze button (GPIO 39, external 10 kΩ pull-up): press to freeze the display, press again to unfreeze

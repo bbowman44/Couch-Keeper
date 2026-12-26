@@ -48,18 +48,12 @@ Pick **v6.1** in the ESP-IDF docs' version selector.
 - **Components:** [Build System → Component CMakeLists Files](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/build-system.html#component-cmakelists-files) and `idf.py create-component` for the first `bus/` and `deterrent/` components
 - **Host unit tests:** [Running Applications on Host](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/host-apps.html) (the Linux target; on Windows this needs WSL, so decide the approach when you reach that item)
 
-## v0.2.0: Power rails and debug display
-- **Power design basics:** linear regulators vs buck converters and why the AMS1117 heats up (search "LDO power dissipation (Vin − Vout) × I"); decoupling and bulk capacitors
-- AMS1117 datasheet (Advanced Monolithic Systems): dropout voltage, output capacitor for stability, thermal resistance
-- INA219 datasheet (TI): https://www.ti.com/product/INA219. Register map, PGA shunt ranges (±40 to ±320 mV), **calibration register and current LSB**, ADC resolution and averaging
-- **I²C fundamentals:** NXP *UM10204 I²C-bus specification and user manual* (addressing, pull-ups, rise time)
-- ESP-IDF **I2C master** driver (bus/device handles, `i2c_master_transmit_receive`): *API Reference → Peripherals → I2C*
-- ESP-IDF **SPI Master** driver (transactions, DMA, queued vs polling): *API Reference → Peripherals → SPI Master Driver*
-- **SH1122** controller datasheet (Sino Wealth): command table, display RAM layout, grey-scale levels, SPI timing. Plus the module seller's pinout/interface-select notes
-- Framebuffers and bitmap fonts: search "monochrome/greyscale framebuffer bit packing"
-- Brown-out detection and reset reasons: ESP-IDF *API Reference → System → Miscellaneous System APIs* (`esp_reset_reason`)
-- Mutexes and shared data (the telemetry snapshot): FreeRTOS book, chapter on resource management
-- ESP-IDF **GPIO** and interrupts (`gpio_isr_handler_add`, for the freeze button; ISR-safe queue calls): *API Reference → Peripherals → GPIO*; FreeRTOS book, chapter on interrupt management (`...FromISR` APIs)
+## v0.2.0: Power rail, buttons and display
+- **Rails:** [power.md](../hardware/power.md) ("USB vs. external 5 V", "Bring-up order"); AMS1117 datasheet (Advanced Monolithic Systems): dropout voltage, output capacitor; search "LDO power dissipation (Vin − Vout) × I" for why it gets warm
+- **Buttons:** ESP-IDF **GPIO** driver (input mode, pull-ups, interrupts; pins 34–39 have no internal pull-ups): *API Reference → Peripherals → GPIO*; FreeRTOS book, chapter on interrupt management (`...FromISR` APIs); search "switch debouncing" (Jack Ganssle's guide is a classic)
+- **Queues and tasks:** FreeRTOS book, chapter on queue management; examples `peripherals/gpio/generic_gpio` (button interrupt → queue → task) and `system/freertos/basic_freertos_smp_usage` (`queue_example.c`)
+- **OLED:** ESP-IDF **SPI Master** driver (transactions, polling vs queued, pre-transfer callback for the DC pin, DMA-capable memory): *API Reference → Peripherals → SPI Master Driver*; example `peripherals/spi_master/lcd`; **SH1122** controller datasheet (Sino Wealth): command table, display RAM layout (4 bits per pixel), SPI timing
+- Framebuffers and bitmap fonts: search "greyscale framebuffer bit packing"
 
 ## v0.3.0: Haptics
 - DRV2605L datasheet (TI): https://www.ti.com/product/DRV2605L. Initialization procedure, ERM mode, waveform library and effect IDs, auto-calibration

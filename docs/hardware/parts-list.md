@@ -47,13 +47,13 @@ The amp's header pins need soldering, so the bench tools come with this mileston
 ## Power rails and debug display (v0.2.0)
 See [power.md](power.md) and [display.md](display.md). Worst case is about **1.5 A**, so the 4 A supply runs at under 40 %.
 
-- [ ] 🔴 **NEED** (if you don't have it) · 22 AWG solid hookup wire, a few colours · Amazon · 10–15 · For the 5 V and GND power runs; jumpers are fine for signals
-- [ ] 🛒 **IN CART** · **Mean Well GST25A05-P1J** 5 V 4 A desktop supply, 2.1 mm plug · Amazon · 17 · Check that it ships from and is sold by Amazon or an authorized Mean Well distributor. **It has a 3-pin IEC C14 inlet and usually comes without a mains cord**
-- [ ] 🛒 **IN CART** · **StarTech PXT10110** 10 ft NEMA 5-15P to C13 power cord, 18 AWG, UL listed · Amazon · 9 · Mains cord for the Mean Well supply
-- [ ] 🛒 **IN CART** · **Female DC barrel jack to screw terminal adapters, 10 pcs** (Posdou) · Amazon · 5 · Brings the 5 V rail onto the breadboard. Confirm they're **5.5 × 2.1 mm** to match the supply's plug (the "12V" in the listing is just the usual use; they're fine at 5 V)
-- [ ] 🛒 **IN CART** · **HiLetgo AMS1117-3.3 regulator module, 10 pcs** (800 mA rating) · Amazon · 6.49 · Dedicated 3.3 V aux rail for the OLED and haptic driver, so the DevKit's own regulator only powers the ESP32. Fixed output, so it can't drift. Linear: warm at the ~320 mA worst case (~0.5 W, 40 % of its rating), cool at the usual ~40 mA. Leave some air around it. The other 9 are spares (the remote can use one later)
-- [ ] 🛒 **IN CART** · **D-FLIFE 2.08" SH1122 256×64 OLED, SPI 7-pin, white** · Amazon · 17 · Debug dashboard (8 lines × 42 chars). Check whether it's set for SPI and whether VCC is 3.3 V only or 3.3–5 V
-- [ ] 🛒 **IN CART** · **16 mm momentary push buttons, 24 pcs, assorted colours** · Amazon · 11 · First needed here for the freeze/page button (replaced by the ESP-NOW remote in v0.7.0). The same pack covers the arm button (v0.6.0) and the remote's buttons (v0.7.0)
+- [x] 📦 **ORDERED** 2026-12-25, due 2026-12-29 · 22 AWG solid hookup wire, a few colours · Amazon · 10–15 · For the 5 V and GND power runs; jumpers are fine for signals
+- [x] 📦 **ORDERED** 2026-12-25, due 2026-12-29 · **Mean Well GST25A05-P1J** 5 V 4 A desktop supply, 2.1 mm plug · Amazon · 17 · Check that it ships from and is sold by Amazon or an authorized Mean Well distributor. **It has a 3-pin IEC C14 inlet and usually comes without a mains cord**
+- [x] 🟢 **HAVE** · C13 mains cord (a standard PC power cord; the StarTech PXT10110 isn't needed) · — · — · Mains cord for the Mean Well supply
+- [x] 📦 **ORDERED** 2026-12-25, due 2026-12-29 · **Female DC barrel jack to screw terminal adapters, 10 pcs** (Posdou) · Amazon · 5 · Brings the 5 V rail onto the breadboard. Confirm they're **5.5 × 2.1 mm** to match the supply's plug (the "12V" in the listing is just the usual use; they're fine at 5 V)
+- [x] 📦 **ORDERED** 2026-12-26, due 2026-12-29 · **HiLetgo AMS1117-3.3 regulator module, 10 pcs** (800 mA rating) · Amazon · 6.49 · Dedicated 3.3 V aux rail for the OLED and haptic driver, so the DevKit's own regulator only powers the ESP32. Fixed output, so it can't drift. Linear: warm at the ~320 mA worst case (~0.5 W, 40 % of its rating), cool at the usual ~40 mA. Leave some air around it. The other 9 are spares (the remote can use one later)
+- [x] 📦 **ORDERED** 2026-12-25, due 2026-12-29 · **D-FLIFE 2.08" SH1122 256×64 OLED, SPI 7-pin, white** · Amazon · 17 · Data readout (8 lines × 42 chars). The listing confirms 4-wire SPI (GND, VCC, SCL=SCK, SDA=MOSI, RES, DC, CS) and VCC 3.0–5 V; power it from the 3.3 V aux rail
+- [x] 📦 **ORDERED** 2026-12-26, due 2026-12-29 · **16 mm momentary push buttons, 24 pcs, assorted colours** · Amazon · 11 · Two-pin, normally open, solder lugs. The freeze and arm buttons (and the optional remote's buttons later)
 
 ## Vibration (v0.3.0)
 - [ ] 🛒 **IN CART** · **DRV2605L haptic motor controller breakout** (AVEQUZL) · Amazon · 11 · I²C 0x5A, built-in effect library. Power it from **3.3 V** so its I²C pull-ups stay at 3.3 V
